@@ -34,6 +34,9 @@ Everything else is required. REFUSED at start, naming why (`ConfigError`):
   - an `approval` rule that `signet.approval.check_rule` refuses (a quorum under 2, more than the approvers listed, an
     approver twice or out of order, a domain equal to the purpose's label).
 
+A purpose may carry an optional `rate` (T22): `{"signatures": 600, "window_ms": 60000}` signs at most that many for the
+purpose, from every caller together, in any window of that length; past it a request is refused `busy` and logged.
+
 A purpose may carry an optional `approval` rule (`signet.approval`): signet then signs for it only when enough listed
 approvers signed the exact bytes.
 """
@@ -65,6 +68,7 @@ class Purpose:
     label: bytes
     allowed_uids: Tuple[int, ...]
     approval: Optional[Approval] = None
+    rate: Optional[Tuple[int, int]] = None  # (signatures, window_ms): at most that many in any window of that length
 
 
 @dataclass(frozen=True)
@@ -125,8 +129,9 @@ def parse(text: "bytes | str") -> Config:
         if name in RESERVED_PURPOSES:
             raise ConfigError(f"{name!r} is signet's own purpose and is never signed for a caller")
         base = {"key_id", "label", "allowed_uids"}
-        if type(spec) is not dict or not base <= set(spec) <= base | {"approval"}:
-            raise ConfigError(f"purpose {name!r} has exactly key_id, label and allowed_uids, and optionally approval")
+        if type(spec) is not dict or not base <= set(spec) <= base | {"approval", "rate"}:
+            raise ConfigError(f"purpose {name!r} has exactly key_id, label and allowed_uids, and optionally approval "
+                              "and rate")
         try:
             key_id = check_name("key id", spec["key_id"])
             label = check_label(spec["label"])
@@ -146,9 +151,18 @@ def parse(text: "bytes | str") -> Config:
                 rule = check_rule(spec["approval"], label)
             except ValueError as exc:
                 raise ConfigError(f"purpose {name!r}: {exc}") from None
+        rate = None
+        if "rate" in spec:
+            r = spec["rate"]
+            if type(r) is not dict or set(r) != {"signatures", "window_ms"} \
+                    or type(r["signatures"]) is not int or not 1 <= r["signatures"] <= 1_000_000 \
+                    or type(r["window_ms"]) is not int or not 1000 <= r["window_ms"] <= 86_400_000:
+                raise ConfigError(f"purpose {name!r}: rate has exactly signatures (1 to 1000000) and window_ms (1000 to "
+                                  "86400000)")
+            rate = (r["signatures"], r["window_ms"])
         used[key_id] = repr(name)
         labels[label] = repr(name)
-        purposes[name] = Purpose(name, key_id, label, tuple(uids), rule)
+        purposes[name] = Purpose(name, key_id, label, tuple(uids), rule, rate)
     return Config(_path(doc, "socket"), _path(doc, "keys_dir"), _path(doc, "log"), registry_key, log_key, timeout,
                   purposes, *limits)
 

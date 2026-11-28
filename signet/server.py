@@ -31,6 +31,11 @@ may connect, so any account could otherwise hold a thread per connection or fill
     the window ends (or when signet stops);
   - when the log's disk has less than `min_free_bytes` free, refusals are only counted, the same way.
 
+A purpose with a `rate` (T22) signs at most `signatures` in any `window_ms`, counted over every caller together and
+checked last, after the account, label and approvals: one more is refused `busy` (try again later) and logged like any
+refusal, so a hijacked allowed caller cannot grow the log with signatures faster than the purpose's rate. The count
+is kept in memory, so a restart starts it again.
+
 A signature is never suppressed: it is written and synced before it is released, whatever the limits say.
 
 START is refused (exit 2, one line naming why) on: a platform without SO_PEERCRED (only Linux is claimed), a config
@@ -40,6 +45,7 @@ running signet or by anything that is not a socket, or a socket directory that a
 
 from __future__ import annotations
 
+import collections
 import os
 import signal
 import socket
@@ -111,6 +117,30 @@ class RefusalBudget:
             return out
 
 
+class SigningRate:
+    """At most `signatures` per purpose in any `window_ms` (a sliding window: the time of each recent signature)."""
+
+    def __init__(self, purposes: Dict[str, Tuple[int, int]], clock=None) -> None:
+        self.limits = purposes
+        self.clock = clock or (lambda: time.monotonic_ns() // 1_000_000)
+        self._recent: Dict[str, Any] = {name: collections.deque() for name in purposes}
+        self._lock = threading.Lock()
+
+    def take(self, purpose: str) -> bool:
+        """True and one signature counted, or False when the purpose is at its rate."""
+        if purpose not in self.limits:
+            return True
+        most, window = self.limits[purpose]
+        with self._lock:
+            now, recent = self.clock(), self._recent[purpose]
+            while recent and now - recent[0] >= window:
+                recent.popleft()
+            if len(recent) >= most:
+                return False
+            recent.append(now)
+            return True
+
+
 class ConnectionSlots:
     """The connection cap and each account's share of it. Taken by the listening thread, given back by the request's
     thread; one lock keeps both counts right."""
@@ -151,6 +181,7 @@ class Signer:
         self.log = log
         self.keys = {p.name: (p.key_id, key_store.load(config.keys_dir, p.key_id)) for p in config.purposes.values()}
         self.budget = RefusalBudget(config.refusal_per_account, config.refusal_window_ms)
+        self.rate = SigningRate({p.name: p.rate for p in config.purposes.values() if p.rate is not None})
         self._log_dir = os.path.dirname(os.path.abspath(config.log))
 
     def _disk_low(self) -> bool:
@@ -238,6 +269,10 @@ class Signer:
                 return self._refuse("not-approved", f"{len(approvers)} listed approver(s) signed these bytes; "
                                     f"{purpose.name!r} needs {purpose.approval.quorum}",
                                     purpose=purpose.name, uid=uid, pid=pid, data=data)
+        if not self.rate.take(purpose.name):
+            most, window = purpose.rate  # type: ignore[misc]
+            return self._refuse("busy", f"{purpose.name!r} is at its rate of {most} signatures per {window} ms; try "
+                                "again later", purpose=purpose.name, uid=uid, pid=pid, data=data)
         key_id, key = self.keys[purpose.name]
         signature = key_id.encode("ascii") + b":" + key.sign(data)
         try:
