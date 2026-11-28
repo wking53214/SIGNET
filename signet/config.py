@@ -15,6 +15,7 @@
 closes it. Also optional, the flood limits (signet.server says what each does):
 
      "max_connections": 64,                                   (1 to 4096)
+     "max_connections_per_account": 16,                       (1 to max_connections; default max_connections)
      "refusal_budget": {"per_account": 100, "window_ms": 60000},
      "min_free_bytes": 67108864                               (refusals stop being written one by one below this)
 
@@ -33,6 +34,9 @@ Everything else is required. REFUSED at start, naming why (`ConfigError`):
   - an `approval` rule that `signet.approval.check_rule` refuses (a quorum under 2, more than the approvers listed, an
     approver twice or out of order, a domain equal to the purpose's label).
 
+A purpose may carry an optional `rate` (T22): `{"signatures": 600, "window_ms": 60000}` signs at most that many for the
+purpose, from every caller together, in any window of that length; past it a request is refused `busy` and logged.
+
 A purpose may carry an optional `approval` rule (`signet.approval`): signet then signs for it only when enough listed
 approvers signed the exact bytes.
 """
@@ -49,7 +53,8 @@ from .strict import FormatError, loads
 
 SCHEMA = "signet-config/1"
 _REQUIRED = {"schema", "socket", "keys_dir", "log", "registry_key_id", "log_key_id", "purposes"}
-_OPTIONAL = {"request_timeout_ms", "max_connections", "refusal_budget", "min_free_bytes", "rotate_bytes"}
+_OPTIONAL = {"request_timeout_ms", "max_connections", "refusal_budget", "min_free_bytes", "rotate_bytes",
+             "max_connections_per_account"}
 
 
 class ConfigError(ValueError):
@@ -63,6 +68,7 @@ class Purpose:
     label: bytes
     allowed_uids: Tuple[int, ...]
     approval: Optional[Approval] = None
+    rate: Optional[Tuple[int, int]] = None  # (signatures, window_ms): at most that many in any window of that length
 
 
 @dataclass(frozen=True)
@@ -79,6 +85,7 @@ class Config:
     refusal_window_ms: int = 60_000
     min_free_bytes: int = 64 << 20
     rotate_bytes: int = 0
+    max_connections_per_account: int = 64
 
 
 def _path(doc: Mapping[str, Any], name: str) -> Path:
@@ -122,8 +129,9 @@ def parse(text: "bytes | str") -> Config:
         if name in RESERVED_PURPOSES:
             raise ConfigError(f"{name!r} is signet's own purpose and is never signed for a caller")
         base = {"key_id", "label", "allowed_uids"}
-        if type(spec) is not dict or not base <= set(spec) <= base | {"approval"}:
-            raise ConfigError(f"purpose {name!r} has exactly key_id, label and allowed_uids, and optionally approval")
+        if type(spec) is not dict or not base <= set(spec) <= base | {"approval", "rate"}:
+            raise ConfigError(f"purpose {name!r} has exactly key_id, label and allowed_uids, and optionally approval "
+                              "and rate")
         try:
             key_id = check_name("key id", spec["key_id"])
             label = check_label(spec["label"])
@@ -143,14 +151,23 @@ def parse(text: "bytes | str") -> Config:
                 rule = check_rule(spec["approval"], label)
             except ValueError as exc:
                 raise ConfigError(f"purpose {name!r}: {exc}") from None
+        rate = None
+        if "rate" in spec:
+            r = spec["rate"]
+            if type(r) is not dict or set(r) != {"signatures", "window_ms"} \
+                    or type(r["signatures"]) is not int or not 1 <= r["signatures"] <= 1_000_000 \
+                    or type(r["window_ms"]) is not int or not 1000 <= r["window_ms"] <= 86_400_000:
+                raise ConfigError(f"purpose {name!r}: rate has exactly signatures (1 to 1000000) and window_ms (1000 to "
+                                  "86400000)")
+            rate = (r["signatures"], r["window_ms"])
         used[key_id] = repr(name)
         labels[label] = repr(name)
-        purposes[name] = Purpose(name, key_id, label, tuple(uids), rule)
+        purposes[name] = Purpose(name, key_id, label, tuple(uids), rule, rate)
     return Config(_path(doc, "socket"), _path(doc, "keys_dir"), _path(doc, "log"), registry_key, log_key, timeout,
                   purposes, *limits)
 
 
-def _limits(doc: Mapping[str, Any]) -> Tuple[int, int, int, int, int]:
+def _limits(doc: Mapping[str, Any]) -> Tuple[int, int, int, int, int, int]:
     def whole(value: Any, low: int, high: int, name: str) -> int:
         if type(value) is not int or not low <= value <= high:
             raise ConfigError(f"{name} is a whole number from {low} to {high}")
@@ -165,7 +182,8 @@ def _limits(doc: Mapping[str, Any]) -> Tuple[int, int, int, int, int]:
     rotate = whole(doc.get("rotate_bytes", 0), 0, 2**53 - 1, "rotate_bytes")
     if 0 < rotate < 4096:
         raise ConfigError("rotate_bytes is 0 (never rotate) or at least 4096")
-    return conns, per, window, floor, rotate
+    share = whole(doc.get("max_connections_per_account", conns), 1, conns, "max_connections_per_account")
+    return conns, per, window, floor, rotate, share
 
 
 def load(path: Path) -> Config:
