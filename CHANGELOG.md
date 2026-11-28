@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased: RACE 9.9 run (branch `signet/race-9.9`, 2026-11-28)
+
+From `7648da2` (main after PR #14, which carried RACE 9.8 Steps 20 to 25 that PR #13 missed). Docs only; no code or test changed. No shared test helper was edited.
+
+- Docs: `SIGNET_SCORECARD_v9` (8.65 to 8.66, 8.6 to 8.7: integration 7.2 to 7.4 for CNS's harness on the trust
+  memory), `SIGNET_THREAT_MODEL_v8` (T4 closed for CNS within a run; T6 narrowed, still open; new T29: CNS's harness
+  creates its memory when none exists), `SIGNET_INTEGRATION_MATRIX_v4`, README. Records CNS PR #199, stack-kernel
+  PR #102 and HUMANITY PR #23. (Step 26)
+
 ## Unreleased: RACE 9.8 run (branch `signet/race-9.8`, 2026-11-28)
 
 From `ea266bb`. No pre-existing test was edited. No shared test helper was edited. `tools/two_accounts.py` (the
