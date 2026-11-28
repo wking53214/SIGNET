@@ -303,6 +303,10 @@ RACE 9.8 (branch `signet/race-9.8`): log rotation into sealed segments that stay
 `signet/log.py`), each account's share of connection slots (`max_connections_per_account`), and a per-purpose signing rate (`rate`).
 Still 8.6 (8.65); see `docs/SIGNET_SCORECARD_v8.md`, `docs/SIGNET_THREAT_MODEL_v7.md` and `docs/SIGNET_OPERATIONS_v3.md`.
 
+RACE 9.9 (branch `signet/race-9.9`, docs only): CNS's spine harness checks registries through `signet.trust` (CNS
+PR #199), and stack-kernel's opt-in window limit is used by HUMANITY (HUMANITY PR #23). Now 8.7 (8.66); see
+`docs/SIGNET_SCORECARD_v9.md`, `docs/SIGNET_THREAT_MODEL_v8.md` and `docs/SIGNET_INTEGRATION_MATRIX_v4.md`.
+
 ## What works
 
 Each line names the test that holds it. A claim without one is not made.
@@ -361,8 +365,9 @@ Each line names the test that holds it. A claim without one is not made.
 - **One machine.** The socket is local. Callers on other machines are not served, by design, for now.
 - **Linux only.** CI runs Python 3.10 to 3.13.
 - **A one-user machine gives no separation unless you build it** (threat 17). signet warns when it sees its own account in a purpose's list. It cannot see a `sudo` that lets a caller become signet.
-- **Partly wired in.** CNS's spine runner signs through signet as its own process (CNS PR #191). The HUMANITY issuer
-  through the Rust client, with an approval rule, is the next step.
+- **Partly wired in.** CNS's spine runner signs through signet as its own process (CNS PR #191) and checks registries
+  through `signet.trust` (CNS PR #199). The HUMANITY issuer signs through the Rust client with an approval rule and
+  checks its slip key against the registry at start.
 
 ## Where this goes next
 
