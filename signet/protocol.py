@@ -11,7 +11,7 @@ is refused before anything more is read, so a caller cannot make signet hold a l
 
 `seq` is the signature's line in signet's log. Refusal codes: `malformed`, `too-large`, `unknown-purpose`,
 `not-allowed`, `wrong-label`, `not-approved`, `log-failed`, `internal`, `busy` (signet holds its most connections at
-once; try again). Every one means no signature was made.
+once, or this account's share of them, or the purpose is at its signing rate; try again). Every one means no signature was made.
 
 This module is imported by both the client and the server, and imports neither.
 """
