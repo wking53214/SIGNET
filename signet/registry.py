@@ -48,12 +48,14 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 from .approval import Approval, check_rule
-from .names import CHECKPOINT_LABEL, LOG_PURPOSE, REGISTRY_LABEL, REGISTRY_PURPOSE, check_label, check_name
+from .names import (CHECKPOINT_LABEL, FRESHNESS_LABEL, FRESHNESS_PURPOSE, LOG_PURPOSE, REGISTRY_LABEL, REGISTRY_PURPOSE,
+                    check_label, check_name)
 from .strict import FormatError, canonical, loads
 
 SCHEMA = "signet-registry/1"
 STATUSES = ("current", "verify-only", "revoked")
-_RESERVED_LABELS = {REGISTRY_PURPOSE: REGISTRY_LABEL.decode("ascii"), LOG_PURPOSE: CHECKPOINT_LABEL.decode("ascii")}
+_RESERVED_LABELS = {REGISTRY_PURPOSE: REGISTRY_LABEL.decode("ascii"), LOG_PURPOSE: CHECKPOINT_LABEL.decode("ascii"),
+                    FRESHNESS_PURPOSE: FRESHNESS_LABEL.decode("ascii")}
 
 
 class RegistryError(ValueError):

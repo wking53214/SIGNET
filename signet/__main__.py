@@ -12,9 +12,15 @@ verify). Exit 2: signet would not do it (bad arguments, a config or key it refus
     signet status --config FILE                  health for monitoring, as one JSON line; exit 1 if unhealthy
     signet check-checkpoint --registry FILE --root-key HEX --checkpoint FILE [--min-version N]
                                                  check a checkpoint against a registry and the pinned root key
+    signet freshness --config FILE --registry FILE --root-key HEX --out FILE
+                                                 sign a freshness note for that registry with the freshness key
+    signet check-freshness --registry FILE --root-key HEX --note FILE --max-age-ms N [--skew-ms N]
+                                                 check a note against a registry, the pinned root key and the clock
 
 `registry`, `checkpoint` and `keygen` read private keys, so they run as signet's own account, like `serve`. Every file
-signet writes is written whole (a temporary file, synced, then renamed) and an existing output is never replaced.
+signet writes is written whole (a temporary file, synced, then renamed) and an existing output is never replaced,
+with one exception: a freshness note is meant to be refreshed, so `freshness` replaces its output atomically (a reader
+sees the old note or the new one, never half of one).
 """
 
 from __future__ import annotations
@@ -30,7 +36,9 @@ from typing import List, Optional
 from . import config as config_mod
 from . import keys as key_store
 from .log import LogError, head_at, last_entries, verify_file
-from .names import CHECKPOINT_LABEL, LOG_PURPOSE, REGISTRY_LABEL, REGISTRY_PURPOSE
+from .freshness import FreshnessError, check_note, sign_note
+from .names import (CHECKPOINT_LABEL, FRESHNESS_LABEL, FRESHNESS_PURPOSE, LOG_PURPOSE, REGISTRY_LABEL,
+                    REGISTRY_PURPOSE)
 from .registry import RegistryError, load_registry, next_body, public_key_hex, sign_registry
 from .strict import canonical, loads
 from .verify import CHECKPOINT_SCHEMA, CHECKPOINT_SCHEMA_2, check_checkpoint, checkpoint_signing_input
@@ -69,6 +77,10 @@ def _registry(args: argparse.Namespace) -> int:
     current = {REGISTRY_PURPOSE: (cfg.registry_key_id, public_key_hex(root)),
                LOG_PURPOSE: (cfg.log_key_id, public_key_hex(log_key))}
     labels = {REGISTRY_PURPOSE: REGISTRY_LABEL, LOG_PURPOSE: CHECKPOINT_LABEL}
+    if cfg.freshness_key_id:
+        current[FRESHNESS_PURPOSE] = (cfg.freshness_key_id,
+                                      public_key_hex(key_store.load(cfg.keys_dir, cfg.freshness_key_id)))
+        labels[FRESHNESS_PURPOSE] = FRESHNESS_LABEL
     for p in cfg.purposes.values():
         current[p.name] = (p.key_id, public_key_hex(key_store.load(cfg.keys_dir, p.key_id)))
         labels[p.name] = p.label
@@ -76,6 +88,52 @@ def _registry(args: argparse.Namespace) -> int:
     body = next_body(previous, labels, current, revoke=args.revoke or [], approvals=rules)
     _write_new(Path(args.out), sign_registry(body, root, cfg.registry_key_id))
     print(f"signet: registry version {body['version']} written to {args.out}; root public key {public_key_hex(root)}")
+    return 0
+
+
+def _replace_atomic(path: Path, text: str) -> None:
+    """Write `text` whole beside `path`, sync it, then rename it over `path`: a reader sees the old file or the new."""
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise Refusal(f"{path} is not a plain file; signet will not write over it")
+    tmp = path.with_name(f".{path.name}.tmp-{os.getpid()}")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    try:
+        with os.fdopen(fd, "w", encoding="ascii") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if tmp.exists():
+            os.unlink(tmp)
+        raise
+
+
+def _freshness(args: argparse.Namespace) -> int:
+    cfg = config_mod.load(args.config)
+    if not cfg.freshness_key_id:
+        raise Refusal("the config has no freshness_key_id, so there is no freshness key to sign with")
+    registry = load_registry(Path(args.registry).read_bytes(), args.root_key)
+    key = key_store.load(cfg.keys_dir, cfg.freshness_key_id)
+    at_ms = time.time_ns() // 1_000_000
+    try:
+        text = sign_note(registry, key, cfg.freshness_key_id, at_ms)
+    except FreshnessError as exc:
+        raise Refusal(str(exc)) from None
+    _replace_atomic(Path(args.out), text)
+    print(f"signet: freshness note for registry version {registry.version} at {at_ms} written to {args.out}")
+    return 0
+
+
+def _check_freshness(args: argparse.Namespace) -> int:
+    registry = load_registry(Path(args.registry).read_bytes(), args.root_key)
+    try:
+        fresh = check_note(Path(args.note).read_bytes(), registry, now_ms=time.time_ns() // 1_000_000,
+                           max_age_ms=args.max_age_ms, skew_ms=args.skew_ms)
+    except FreshnessError as exc:
+        print(f"signet: {exc}", file=sys.stderr)
+        return 1
+    print(f"signet: freshness note verifies: registry version {fresh.registry_version}, at {fresh.at_ms}")
     return 0
 
 
@@ -145,7 +203,8 @@ def _status(args: argparse.Namespace) -> int:
     report["disk_free_bytes"] = free
     if free < cfg.min_free_bytes:
         problem(f"disk: {free} bytes free, under the floor of {cfg.min_free_bytes}; refusals are only being counted")
-    for key_id in [cfg.log_key_id, *(p.key_id for p in cfg.purposes.values())]:
+    for key_id in [cfg.log_key_id, *([cfg.freshness_key_id] if cfg.freshness_key_id else []),
+                   *(p.key_id for p in cfg.purposes.values())]:
         try:
             key_store.load(cfg.keys_dir, key_id)
         except key_store.KeyStoreError as exc:
@@ -199,6 +258,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--root-key", required=True)
     p.add_argument("--checkpoint", required=True)
     p.add_argument("--min-version", type=int, default=1)
+    p = sub.add_parser("freshness")
+    p.add_argument("--config", required=True, type=Path)
+    p.add_argument("--registry", required=True)
+    p.add_argument("--root-key", required=True)
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("check-freshness")
+    p.add_argument("--registry", required=True)
+    p.add_argument("--root-key", required=True)
+    p.add_argument("--note", required=True)
+    p.add_argument("--max-age-ms", required=True, type=int)
+    p.add_argument("--skew-ms", type=int, default=60_000)
     args = parser.parse_args(argv)
     try:
         if args.command == "keygen":
@@ -224,6 +294,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0
         if args.command == "status":
             return _status(args)
+        if args.command == "freshness":
+            return _freshness(args)
+        if args.command == "check-freshness":
+            try:
+                return _check_freshness(args)
+            except RegistryError as exc:
+                print(f"signet: {exc}", file=sys.stderr)
+                return 1
         if args.command == "check-checkpoint":
             try:
                 return _check_checkpoint(args)

@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased: RACE 9.10 freshness (branch `signet/race-9.10-freshness`, 2026-11-28)
+
+From `a000400` (main after PR #15). No pre-existing test was edited. No shared test helper was edited. The existing
+vectors file `docs/vectors/signet-vectors-v1.json` is unchanged.
+
+- New `signet.freshness` (caller-side; imports no signer module): a signed note that a registry was still the newest at a
+  stated time. `check_note` refuses a registry that names no freshness key, a note for another version or content, a
+  signer other than the registry's current freshness key, a stale note (age at or over the limit) and one dated more
+  than the skew ahead. (Steps 1, 2)
+- New reserved purpose `signet-freshness` (fixed label, never signed for a caller), optional config `freshness_key_id`,
+  `signet registry` lists the key when configured, new commands `signet freshness` (replaces its output atomically, the
+  one output signet replaces) and `signet check-freshness`. A registry and config without it behave exactly as before.
+  (Step 1)
+- `rust/signet-verify`: `Registry::check_freshness` and `signet-verify freshness`, held to the same 28 cases as Python in
+  `docs/vectors/signet-freshness-vectors-v1.json` (`tools/make_freshness_vectors.py`), plus 2 registries that must be
+  refused. (Steps 3, 4)
+- Tests: 46 new Python, 2 new Rust; 11 of 11 deliberate breaks in Python and 9 of 9 in Rust caught after Step 4 (the first
+  run found two gaps in the tests, closed in Step 4). 348 Python and 11 Rust pass.
+- Not done: no consumer uses it (HUMANITY and the kernel are unchanged), nothing delivers notes, and the score is not
+  changed.
+
 ## Unreleased: RACE 9.10 run (branch `signet/race-9.10`, 2026-11-28)
 
 From `a000400` (main after PR #15). Docs only; no code or test changed. No shared test helper was edited.

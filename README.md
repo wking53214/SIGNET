@@ -116,6 +116,15 @@ The id and revocation rules are the ones CNS's `chains/receipt_keys.py` already 
 does, so the safest setup writes registries on a separate, offline machine holding the root key, and copies only the
 signed file to the signer and the checkers.
 
+**Freshness notes (optional).** A registry has no time in it, so a checker cannot tell a copy frozen from before a
+revocation from the real file. A registry may list one `signet-freshness` key (a reserved purpose: the registry's
+format is unchanged, and a registry without one works as before). The root key stays offline. `signet freshness`
+signs a short note with the freshness key: this registry's version, its content digest and signet's time. A checker
+that cares calls `signet.freshness.check_note` (or `signet-verify freshness`) with its own clock and an age limit
+(1 ms to 24 hours); a stale note, a note for another registry, a note signed by any other key, or one dated more than
+a minute ahead of the checker's clock is refused. See `docs/SIGNET_FRESHNESS_v1.md`. It binds nothing until a consumer
+uses it: HUMANITY does not yet.
+
 ## The log
 
 One JSON line per signature **and per refusal**, each holding: sequence number, previous line's hash, signet's clock
@@ -363,8 +372,9 @@ Each line names the test that holds it. A claim without one is not made.
   up yet, so today it shows the mechanism and protects nothing.
 - **Rollback protection is the checker's memory.** `min_version` works only if the checker keeps the last version it
   accepted.
-- **No freshness.** `at_ms` is signet's own clock. A signature says nothing about when the signed thing happened; that
-  is bound where it already was (beta's Decision timestamp, delta's ledger).
+- **No freshness for signatures.** `at_ms` is signet's own clock. A signature says nothing about when the signed thing
+  happened; that is bound where it already was (beta's Decision timestamp, delta's ledger). (A registry's freshness is
+  a separate, optional note; see "Freshness notes".)
 - **Rate limits are off until set.** Refusal floods are bounded by the refusal budget and disk floor; signature floods
   only where a purpose sets `rate`, and connection hogging only where `max_connections_per_account` is set.
 - **One machine.** The socket is local. Callers on other machines are not served, by design, for now.

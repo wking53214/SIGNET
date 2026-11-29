@@ -23,6 +23,10 @@ and log rotation (T14, `signet.log`, SEGMENTS):
 
      "rotate_bytes": 67108864                                 (0, the default, never rotates; otherwise 4096 or more)
 
+and a freshness key (`signet.freshness`):
+
+     "freshness_key_id": "freshness-2026-11"                  (absent: no freshness key is listed, freshness is off)
+
 Everything else is required. REFUSED at start, naming why (`ConfigError`):
 
   - a path that is not absolute;
@@ -48,13 +52,13 @@ from pathlib import Path
 from typing import Any, Mapping, Optional, Tuple
 
 from .approval import Approval, check_rule
-from .names import CHECKPOINT_LABEL, REGISTRY_LABEL, RESERVED_PURPOSES, check_label, check_name
+from .names import CHECKPOINT_LABEL, FRESHNESS_LABEL, REGISTRY_LABEL, RESERVED_PURPOSES, check_label, check_name
 from .strict import FormatError, loads
 
 SCHEMA = "signet-config/1"
 _REQUIRED = {"schema", "socket", "keys_dir", "log", "registry_key_id", "log_key_id", "purposes"}
 _OPTIONAL = {"request_timeout_ms", "max_connections", "refusal_budget", "min_free_bytes", "rotate_bytes",
-             "max_connections_per_account"}
+             "max_connections_per_account", "freshness_key_id"}
 
 
 class ConfigError(ValueError):
@@ -86,6 +90,7 @@ class Config:
     min_free_bytes: int = 64 << 20
     rotate_bytes: int = 0
     max_connections_per_account: int = 64
+    freshness_key_id: Optional[str] = None  # signs freshness notes (signet.freshness); None: freshness is off
 
 
 def _path(doc: Mapping[str, Any], name: str) -> Path:
@@ -119,7 +124,17 @@ def parse(text: "bytes | str") -> Config:
     if type(doc["purposes"]) is not dict or not doc["purposes"]:
         raise ConfigError("purposes is an object with at least one purpose")
     used = {registry_key: "the registry", log_key: "the log"}
-    labels = {REGISTRY_LABEL: "the registry", CHECKPOINT_LABEL: "the log"}
+    labels = {REGISTRY_LABEL: "the registry", CHECKPOINT_LABEL: "the log", FRESHNESS_LABEL: "the freshness note"}
+    freshness_key = None
+    if "freshness_key_id" in doc:
+        try:
+            freshness_key = check_name("key id", doc["freshness_key_id"])
+        except ValueError as exc:
+            raise ConfigError(str(exc)) from None
+        if freshness_key in used:
+            raise ConfigError(f"key {freshness_key!r} is used by {used[freshness_key]} and by the freshness note; one "
+                              "key does one job")
+        used[freshness_key] = "the freshness note"
     purposes = {}
     for name, spec in doc["purposes"].items():
         try:
@@ -164,7 +179,7 @@ def parse(text: "bytes | str") -> Config:
         labels[label] = repr(name)
         purposes[name] = Purpose(name, key_id, label, tuple(uids), rule, rate)
     return Config(_path(doc, "socket"), _path(doc, "keys_dir"), _path(doc, "log"), registry_key, log_key, timeout,
-                  purposes, *limits)
+                  purposes, *limits, freshness_key_id=freshness_key)
 
 
 def _limits(doc: Mapping[str, Any]) -> Tuple[int, int, int, int, int, int]:
