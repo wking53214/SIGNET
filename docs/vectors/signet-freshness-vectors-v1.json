@@ -1,0 +1,248 @@
+{
+ "schema": "signet-freshness-vectors/1",
+ "root": "7a66ce0e24d7cfaddd1f63268506ec8b1ed1fc6abc561701fa9b80cc636645d7",
+ "registries": [
+  "{\"registry\":{\"keys\":[{\"key_id\":\"fresh-1\",\"public_key\":\"81fe5a25e450b27e1c785c27e2d824d1ba0076e7f3dca79fa70db765c5cb7f6c\",\"purpose\":\"signet-freshness\",\"status\":\"current\"},{\"key_id\":\"log-1\",\"public_key\":\"fa47414e7539aefeeba641972da0ba20db4e7e578d1e5821ad592580b078a0a1\",\"purpose\":\"signet-log\",\"status\":\"current\"},{\"key_id\":\"root-1\",\"public_key\":\"7a66ce0e24d7cfaddd1f63268506ec8b1ed1fc6abc561701fa9b80cc636645d7\",\"purpose\":\"signet-registry\",\"status\":\"current\"},{\"key_id\":\"zeta-1\",\"public_key\":\"0d13a59fd90a4045a067794327712395762f6165af66d43dc1fb978f782abaae\",\"purpose\":\"zeta\",\"status\":\"current\"}],\"purposes\":{\"signet-freshness\":{\"label\":\"signet-freshness/1\\n\"},\"signet-log\":{\"label\":\"signet-log-checkpoint/1\\n\"},\"signet-registry\":{\"label\":\"signet-registry/1\\n\"},\"zeta\":{\"label\":\"zeta-lock-result-signature/1\\n\"}},\"schema\":\"signet-registry/1\",\"version\":1},\"signature\":\"726f6f742d313a77896307efde91e8a52c3c5e00de32f40fbbf53c8558d2c3e57e4071d1b382eb63facc0e882e54ac2488ac5b314c849671bc723dcfc9b01313b4b08197c8a20e\"}\n",
+  "{\"registry\":{\"keys\":[{\"key_id\":\"fresh-1\",\"public_key\":\"81fe5a25e450b27e1c785c27e2d824d1ba0076e7f3dca79fa70db765c5cb7f6c\",\"purpose\":\"signet-freshness\",\"status\":\"current\"},{\"key_id\":\"log-1\",\"public_key\":\"fa47414e7539aefeeba641972da0ba20db4e7e578d1e5821ad592580b078a0a1\",\"purpose\":\"signet-log\",\"status\":\"current\"},{\"key_id\":\"root-1\",\"public_key\":\"7a66ce0e24d7cfaddd1f63268506ec8b1ed1fc6abc561701fa9b80cc636645d7\",\"purpose\":\"signet-registry\",\"status\":\"current\"},{\"key_id\":\"zeta-1\",\"public_key\":\"0d13a59fd90a4045a067794327712395762f6165af66d43dc1fb978f782abaae\",\"purpose\":\"zeta\",\"status\":\"revoked\"},{\"key_id\":\"zeta-2\",\"public_key\":\"5c2040e1e5aa5dd3ea072f1690e1265e9ae849d5525c907b4fcf2c7dfb2b0e1f\",\"purpose\":\"zeta\",\"status\":\"current\"}],\"purposes\":{\"signet-freshness\":{\"label\":\"signet-freshness/1\\n\"},\"signet-log\":{\"label\":\"signet-log-checkpoint/1\\n\"},\"signet-registry\":{\"label\":\"signet-registry/1\\n\"},\"zeta\":{\"label\":\"zeta-lock-result-signature/1\\n\"}},\"schema\":\"signet-registry/1\",\"version\":2},\"signature\":\"726f6f742d313a6945ad469c27ced260fac5d33c4b5abdcff0acc563b55e3f65711dfb649af026d0520b247d7971baca88c3c90201414cd7d2b1ee937f765088ae534394759a03\"}\n",
+  "{\"registry\":{\"keys\":[{\"key_id\":\"fresh-1\",\"public_key\":\"81fe5a25e450b27e1c785c27e2d824d1ba0076e7f3dca79fa70db765c5cb7f6c\",\"purpose\":\"signet-freshness\",\"status\":\"verify-only\"},{\"key_id\":\"fresh-2\",\"public_key\":\"be69ae8fb316b335e7530cac9eda6e78caa173f0b67f5b61cca3074aac140048\",\"purpose\":\"signet-freshness\",\"status\":\"current\"},{\"key_id\":\"log-1\",\"public_key\":\"fa47414e7539aefeeba641972da0ba20db4e7e578d1e5821ad592580b078a0a1\",\"purpose\":\"signet-log\",\"status\":\"current\"},{\"key_id\":\"root-1\",\"public_key\":\"7a66ce0e24d7cfaddd1f63268506ec8b1ed1fc6abc561701fa9b80cc636645d7\",\"purpose\":\"signet-registry\",\"status\":\"current\"},{\"key_id\":\"zeta-1\",\"public_key\":\"0d13a59fd90a4045a067794327712395762f6165af66d43dc1fb978f782abaae\",\"purpose\":\"zeta\",\"status\":\"revoked\"},{\"key_id\":\"zeta-2\",\"public_key\":\"5c2040e1e5aa5dd3ea072f1690e1265e9ae849d5525c907b4fcf2c7dfb2b0e1f\",\"purpose\":\"zeta\",\"status\":\"current\"}],\"purposes\":{\"signet-freshness\":{\"label\":\"signet-freshness/1\\n\"},\"signet-log\":{\"label\":\"signet-log-checkpoint/1\\n\"},\"signet-registry\":{\"label\":\"signet-registry/1\\n\"},\"zeta\":{\"label\":\"zeta-lock-result-signature/1\\n\"}},\"schema\":\"signet-registry/1\",\"version\":3},\"signature\":\"726f6f742d313adb7056b489628219bb5168d536cf660f790867b21599b83ea80f47659d827b0100d02e0e07700a2b35b98325f7f0e249e7623e0cd7f434188f157a552d3ac807\"}\n",
+  "{\"registry\":{\"keys\":[{\"key_id\":\"fresh-1\",\"public_key\":\"81fe5a25e450b27e1c785c27e2d824d1ba0076e7f3dca79fa70db765c5cb7f6c\",\"purpose\":\"signet-freshness\",\"status\":\"current\"},{\"key_id\":\"log-1\",\"public_key\":\"fa47414e7539aefeeba641972da0ba20db4e7e578d1e5821ad592580b078a0a1\",\"purpose\":\"signet-log\",\"status\":\"current\"},{\"key_id\":\"root-1\",\"public_key\":\"7a66ce0e24d7cfaddd1f63268506ec8b1ed1fc6abc561701fa9b80cc636645d7\",\"purpose\":\"signet-registry\",\"status\":\"current\"},{\"key_id\":\"zeta-1\",\"public_key\":\"5c2040e1e5aa5dd3ea072f1690e1265e9ae849d5525c907b4fcf2c7dfb2b0e1f\",\"purpose\":\"zeta\",\"status\":\"current\"}],\"purposes\":{\"signet-freshness\":{\"label\":\"signet-freshness/1\\n\"},\"signet-log\":{\"label\":\"signet-log-checkpoint/1\\n\"},\"signet-registry\":{\"label\":\"signet-registry/1\\n\"},\"zeta\":{\"label\":\"zeta-lock-result-signature/1\\n\"}},\"schema\":\"signet-registry/1\",\"version\":1},\"signature\":\"726f6f742d313a7b3dfea0b15b1f0f80175c302b1ae57f3998552e4e52b8a29afa6b5e31e4c9bce7bdaa3994103d71f495867cfed8f6164b277179f257d5f12f39a096c2e52b0d\"}\n",
+  "{\"registry\":{\"keys\":[{\"key_id\":\"log-1\",\"public_key\":\"fa47414e7539aefeeba641972da0ba20db4e7e578d1e5821ad592580b078a0a1\",\"purpose\":\"signet-log\",\"status\":\"current\"},{\"key_id\":\"root-1\",\"public_key\":\"7a66ce0e24d7cfaddd1f63268506ec8b1ed1fc6abc561701fa9b80cc636645d7\",\"purpose\":\"signet-registry\",\"status\":\"current\"},{\"key_id\":\"zeta-1\",\"public_key\":\"0d13a59fd90a4045a067794327712395762f6165af66d43dc1fb978f782abaae\",\"purpose\":\"zeta\",\"status\":\"current\"}],\"purposes\":{\"signet-log\":{\"label\":\"signet-log-checkpoint/1\\n\"},\"signet-registry\":{\"label\":\"signet-registry/1\\n\"},\"zeta\":{\"label\":\"zeta-lock-result-signature/1\\n\"}},\"schema\":\"signet-registry/1\",\"version\":1},\"signature\":\"726f6f742d313a733ca11d74c5b8880bd1c13e34a2ac18d49cde203a82dad7f75506bfee5493ba137213ec118db8fb4be1d1f69d036f045ba04ca40aed0ab80056bdfa10f05206\"}\n"
+ ],
+ "about": "Each case names its registry by index in registries. Every checker of freshness notes must give each answer here. See tools/make_freshness_vectors.py.",
+ "cases": [
+  {
+   "name": "a fresh note",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}\n",
+   "now_ms": 1800000005000,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": true
+  },
+  {
+   "name": "one millisecond under the age limit",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}\n",
+   "now_ms": 1800003599999,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": true
+  },
+  {
+   "name": "exactly at the age limit is stale",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}\n",
+   "now_ms": 1800003600000,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "long past the limit",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}\n",
+   "now_ms": 1800018000000,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "dated within the skew ahead",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000060000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313aed7ac5452fe679b43e42d74bbebcdd903c2073f0ab5759eaf86644027a05d67d2a7afabe8a1a6aebcde05eebc205a625a419dc52d54429ae52e11816cad1e306\"}\n",
+   "now_ms": 1800000000000,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": true
+  },
+  {
+   "name": "dated past the skew ahead",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000060001,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313a6a4cf3f1752ca08b4344bd02a28d93b462c07b49d37efc98feae99e85e5c2f4a850243adf787e4d083fba3c10364ba6f32ef3780b850c3a6ce6bace14b4b010e\"}\n",
+   "now_ms": 1800000000000,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "a custom skew of 0 refuses one millisecond ahead",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000001,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313a9ea6ee586caaa40f8de86167b12ab63610cbe8fb1291298937a59bb3865adf8301e2fd5f825994909a86a6e5d6b8902c08cfc4ec977f698b32317351c8373c01\"}\n",
+   "now_ms": 1800000000000,
+   "max_age_ms": 3600000,
+   "skew_ms": 0,
+   "accept": false
+  },
+  {
+   "name": "at_ms edited after signing",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000001000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}",
+   "now_ms": 1800000002000,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "the newer registry's note on the newer registry",
+   "registry": 1,
+   "note": "{\"at_ms\":1800007200000,\"registry_digest\":\"af54b14d7584d3861bf2dba407d1bcbc8e705c4bb407c4debc2cc401ebd3abcf\",\"registry_version\":2,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ad4b18dde23f637d104cbf9bdfe9b52301a280ce6d293121ef8c5cd212a090404ddf1e9b60121d44a7503c74833212d42d55f4e1719471636db3da77d920a6f05\"}\n",
+   "now_ms": 1800007200010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": true
+  },
+  {
+   "name": "the newer registry's note on the frozen older registry",
+   "registry": 0,
+   "note": "{\"at_ms\":1800007200000,\"registry_digest\":\"af54b14d7584d3861bf2dba407d1bcbc8e705c4bb407c4debc2cc401ebd3abcf\",\"registry_version\":2,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ad4b18dde23f637d104cbf9bdfe9b52301a280ce6d293121ef8c5cd212a090404ddf1e9b60121d44a7503c74833212d42d55f4e1719471636db3da77d920a6f05\"}\n",
+   "now_ms": 1800007200010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "the older note on the newer registry",
+   "registry": 1,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}\n",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "same version, another content",
+   "registry": 3,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}\n",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "a registry that names no freshness key",
+   "registry": 4,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}\n",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "a rotated freshness key signs for its registry",
+   "registry": 2,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0fc1ec786c946c30ef08fce8535c0f9c232d08d74a7c783795bf8d0cb5db1430\",\"registry_version\":3,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d323a9e1c4fa4eeaf82310efbf1fd86ca13b98e3a051f460b6ae495ad217cac33531eebd85debeab3faeb576ebbfd3e5114f4a9e6dcdd830d5edb7a7c8f0be96e6102\"}\n",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": true
+  },
+  {
+   "name": "the retired freshness key's note on the rotated registry",
+   "registry": 2,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"af54b14d7584d3861bf2dba407d1bcbc8e705c4bb407c4debc2cc401ebd3abcf\",\"registry_version\":2,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313aef3d82872374cea89a917b3d2907a1ada44db4ac724be6d6a37a4d49224c866f70c4d665a8c1484dea38907c66380bfcaef0b471f3d968294e91a0fde138c104\"}\n",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "a stranger's signature under the listed id",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313aab8dbdd0b92a2c52da7fa557d0eaefb2cf9307c15dc34416bb14aaa16219b983afc5a89c782711d3b6506d34de84b6906f53c37b854530cb159b2ff9f14f250e\"}",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "signed by the zeta key's id",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"7a6574612d313add5600de48ea605109e60450fc7d33a85fff531afd43a80d42e2e63990b5c97013af4117c0f5c2315bc697dc46f5734c43f6c606b8646c4380da0035e4415307\"}",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "an extra field",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"extra\":1,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "a field missing",
+   "registry": 0,
+   "note": "{\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "another schema",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/2\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "an upper-case digest",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799C5A76F716219AA2D8BDBDD461ED6E24EE4EB545D330667B350B003B1F0B4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "a boolean for at_ms",
+   "registry": 0,
+   "note": "{\"at_ms\":true,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "not strict JSON (a repeated key)",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\",\"at_ms\":1}",
+   "now_ms": 1800000000010,
+   "max_age_ms": 3600000,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "an age limit of zero",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}\n",
+   "now_ms": 1800000000010,
+   "max_age_ms": 0,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "an age limit over a day",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}\n",
+   "now_ms": 1800000000010,
+   "max_age_ms": 86400001,
+   "skew_ms": 60000,
+   "accept": false
+  },
+  {
+   "name": "an age limit of exactly a day is allowed",
+   "registry": 0,
+   "note": "{\"at_ms\":1800000000000,\"registry_digest\":\"0799c5a76f716219aa2d8bdbdd461ed6e24ee4eb545d330667b350b003b1f0b4\",\"registry_version\":1,\"schema\":\"signet-freshness/1\",\"signature\":\"66726573682d313ab057751176ffe5f8f75f2e56eaaf9048370d39a26539653b5fbf923cf23fcf7ceff06e782f777bde517bf1d8f7fb0966bafb586c5c25fa0045e42f40bfb5f20c\"}\n",
+   "now_ms": 1800000000010,
+   "max_age_ms": 86400000,
+   "skew_ms": 60000,
+   "accept": true
+  }
+ ]
+}

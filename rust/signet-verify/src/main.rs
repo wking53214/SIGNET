@@ -4,6 +4,7 @@
 //!     signet-verify registry   ROOT_HEX REGISTRY_FILE [MIN_VERSION]
 //!     signet-verify signature  ROOT_HEX REGISTRY_FILE PURPOSE DATA_FILE SIGNATURE_HEX
 //!     signet-verify checkpoint ROOT_HEX REGISTRY_FILE CHECKPOINT_FILE
+//!     signet-verify freshness  ROOT_HEX REGISTRY_FILE NOTE_FILE NOW_MS MAX_AGE_MS [SKEW_MS]
 
 use std::process::ExitCode;
 
@@ -57,8 +58,26 @@ fn run(args: &[String]) -> Result<bool, String> {
                 Ok(false)
             }
         },
+        (Some("freshness"), 6 | 7) => {
+            let num = |i: usize| args[i].parse::<i64>().map_err(|e| e.to_string());
+            let skew = if args.len() == 7 { num(6)? } else { 60_000 };
+            match reg(1)?.check_freshness(&read(&args[3])?, num(4)?, num(5)?, skew) {
+                Ok(f) => {
+                    println!(
+                        "signet-verify: freshness note for registry version {} at {} checks",
+                        f.registry_version, f.at_ms
+                    );
+                    Ok(true)
+                }
+                Err(e) => {
+                    eprintln!("signet-verify: {e}");
+                    Ok(false)
+                }
+            }
+        }
         _ => Err(
-            "usage: signet-verify registry|signature|checkpoint ... (see the source header)".into(),
+            "usage: signet-verify registry|signature|checkpoint|freshness ... (see the source header)"
+                .into(),
         ),
     }
 }

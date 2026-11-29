@@ -3,11 +3,13 @@
 //! uses OpenSSL). It shares no code with signet. Both are tested against docs/vectors/signet-vectors-v1.json and
 //! must give every answer there; a disagreement is a finding about one of them.
 //!
-//! Three checks, each fail closed:
+//! Four checks, each fail closed:
 //!
 //!   - `load_registry(text, pinned_root, min_version)`: the signed key registry (signet-registry/1);
 //!   - `Registry::verify(purpose, data, signature)`: a signature for one purpose;
-//!   - `Registry::read_checkpoint(text)`: a log checkpoint (signet-log-checkpoint/1 or /2).
+//!   - `Registry::read_checkpoint(text)`: a log checkpoint (signet-log-checkpoint/1 or /2);
+//!   - `Registry::check_freshness(text, now_ms, max_age_ms, skew_ms)`: a freshness note (signet-freshness/1), a signed
+//!     statement that this registry was still the newest at a stated time.
 //!
 //! And `trust`: a checker's memory of the registries it has accepted, so an old, forked or resurrecting one is
 //! refused, kept in the same file format as signet's `signet.trust`.
@@ -23,8 +25,12 @@ use sha2::{Digest, Sha256};
 
 pub const REGISTRY_LABEL: &[u8] = b"signet-registry/1\n";
 pub const CHECKPOINT_LABEL: &[u8] = b"signet-log-checkpoint/1\n";
+pub const FRESHNESS_LABEL: &[u8] = b"signet-freshness/1\n";
 const REGISTRY_PURPOSE: &str = "signet-registry";
 const LOG_PURPOSE: &str = "signet-log";
+const FRESHNESS_PURPOSE: &str = "signet-freshness";
+/// The longest age limit a checker may ask for: 24 hours.
+pub const MAX_FRESHNESS_AGE_MS: i64 = 86_400_000;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Key {
@@ -43,6 +49,13 @@ pub struct Registry {
     /// SHA-256 (64 lowercase hex) of the registry's signing input with its key list sorted by key id: one name for
     /// one registry content, whatever the order its file lists the keys in.
     pub digest: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Freshness {
+    pub key_id: String,
+    pub registry_version: i64,
+    pub at_ms: i64,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -185,6 +198,7 @@ fn check_body(body: &Value) -> R<Registry> {
     let reserved = BTreeMap::from([
         (REGISTRY_PURPOSE, "signet-registry/1\n"),
         (LOG_PURPOSE, "signet-log-checkpoint/1\n"),
+        (FRESHNESS_PURPOSE, "signet-freshness/1\n"),
     ]);
     let mut labels = BTreeMap::new();
     let mut approval_max_age_ms = BTreeMap::new();
@@ -403,6 +417,79 @@ impl Registry {
             head: head.to_string(),
             at_ms,
             previous,
+        })
+    }
+
+    /// A freshness note for this registry, checked against the checker's clock, or the reason it is refused. Age at or
+    /// over `max_age_ms` is stale; a note dated more than `skew_ms` ahead of `now_ms` is refused. It says signet called
+    /// this registry the newest at `at_ms`, not that it is the newest in the world.
+    pub fn check_freshness(
+        &self,
+        text: &[u8],
+        now_ms: i64,
+        max_age_ms: i64,
+        skew_ms: i64,
+    ) -> R<Freshness> {
+        if !(1..=MAX_FRESHNESS_AGE_MS).contains(&max_age_ms) || !(0..=600_000).contains(&skew_ms) {
+            return Err("max_age_ms is 1 to 86400000 and skew_ms 0 to 600000".into());
+        }
+        let (key_id, entry) = self
+            .current(FRESHNESS_PURPOSE)
+            .ok_or("this registry names no freshness key")?;
+        let m = loads(text, 1 << 20, 16)?;
+        if !exact(
+            &m,
+            &[
+                "schema",
+                "registry_version",
+                "registry_digest",
+                "at_ms",
+                "signature",
+            ],
+        ) || m["schema"].as_str() != Some("signet-freshness/1")
+        {
+            return Err("not a freshness note".into());
+        }
+        let version = m["registry_version"]
+            .as_int()
+            .ok_or("bad registry_version")?;
+        let at_ms = m["at_ms"].as_int().filter(|a| *a >= 0).ok_or("bad at_ms")?;
+        let digest = m["registry_digest"]
+            .as_str()
+            .filter(|d| hex64_lower(d).is_some())
+            .ok_or("bad registry_digest")?;
+        if version != self.version || digest != self.digest {
+            return Err("the note is for another registry".into());
+        }
+        let envelope = m["signature"]
+            .as_str()
+            .and_then(from_hex)
+            .ok_or("bad signature hex")?;
+        let (id, sig) = split_signature(&envelope).ok_or("bad signature envelope")?;
+        let fields = BTreeMap::from([
+            ("schema".to_string(), m["schema"].clone()),
+            (
+                "registry_version".to_string(),
+                m["registry_version"].clone(),
+            ),
+            ("registry_digest".to_string(), m["registry_digest"].clone()),
+            ("at_ms".to_string(), m["at_ms"].clone()),
+        ]);
+        let mut data = FRESHNESS_LABEL.to_vec();
+        data.extend(canonical(&Value::Obj(fields)));
+        if id != key_id || !ed25519_ok(&entry.public_key, &data, &sig) {
+            return Err("the note is not signed by the registry's current freshness key".into());
+        }
+        if at_ms > now_ms.saturating_add(skew_ms) {
+            return Err("the note is dated ahead of this clock".into());
+        }
+        if now_ms.saturating_sub(at_ms) >= max_age_ms {
+            return Err("the note is stale".into());
+        }
+        Ok(Freshness {
+            key_id: id,
+            registry_version: version,
+            at_ms,
         })
     }
 }
