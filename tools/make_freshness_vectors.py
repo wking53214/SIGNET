@@ -15,9 +15,9 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from signet.freshness import sign_note
+from signet.freshness import _signing_input, sign_note
 from signet.names import CHECKPOINT_LABEL, FRESHNESS_LABEL, FRESHNESS_PURPOSE, LOG_PURPOSE, REGISTRY_LABEL, REGISTRY_PURPOSE
-from signet.registry import load_registry, next_body, public_key_hex, sign_registry
+from signet.registry import load_registry, next_body, public_key_hex, sign_registry, signing_input
 from signet.strict import canonical, loads
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "vectors" / "signet-freshness-vectors-v1.json"
@@ -79,6 +79,15 @@ def main() -> None:
     case("a stranger's signature under the listed id", 0, canonical(forged).decode(), T0 + 10, False)
     case("signed by the zeta key's id", 0, canonical(dict(doc, signature=(b"zeta-1:" + k["zeta"].sign(b"x")).hex())).decode(),
          T0 + 10, False)
+    # Notes only the freshness key's holder could write: each is correctly signed, but wrong in one field.
+    wrong_version = canonical({"schema": "signet-freshness/1", "registry_version": r1.version + 1,
+                               "registry_digest": doc["registry_digest"], "at_ms": T0, "signature": (
+                                   b"fresh-1:" + k["fresh1"].sign(_signing_input(
+                                       r1.version + 1, doc["registry_digest"], T0))).hex()}).decode()
+    case("signed correctly, but the version field is not the registry's", 0, wrong_version, T0 + 10, False)
+    other_id = canonical(dict(doc, signature=(b"fresh-9:" + k["fresh1"].sign(_signing_input(
+        r1.version, doc["registry_digest"], T0))).hex())).decode()
+    case("signed by the freshness key's own signature, under another key id", 0, other_id, T0 + 10, False)
     case("an extra field", 0, canonical(dict(doc, extra=1)).decode(), T0 + 10, False)
     case("a field missing", 0, canonical({x: v for x, v in doc.items() if x != "at_ms"}).decode(), T0 + 10, False)
     case("another schema", 0, canonical(dict(doc, schema="signet-freshness/2")).decode(), T0 + 10, False)
@@ -90,7 +99,16 @@ def main() -> None:
     case("an age limit over a day", 0, n1, T0 + 10, False, max_age_ms=86_400_001)
     case("an age limit of exactly a day is allowed", 0, n1, T0 + 10, True, max_age_ms=86_400_000)
 
-    doc_out = {"schema": "signet-freshness-vectors/1", "root": pin, "registries": regs,
+    # Registries the root signed but that must be refused: the freshness purpose is signet's own, with a fixed label.
+    bad = json.loads(json.dumps(loads(t1)["registry"]))
+    bad["purposes"][FRESHNESS_PURPOSE]["label"] = "another-label/1\n"
+    refused = [canonical({"registry": bad, "signature": (b"root-1:" + k["root"].sign(signing_input(bad))).hex()}).decode()]
+    approval = json.loads(json.dumps(loads(t1)["registry"]))
+    approval["purposes"][FRESHNESS_PURPOSE]["approval"] = {"approvers": [], "quorum": 2, "domain": "x/1\n"}
+    refused.append(canonical({"registry": approval, "signature": (
+        b"root-1:" + k["root"].sign(signing_input(approval))).hex()}).decode())
+
+    doc_out = {"schema": "signet-freshness-vectors/1", "root": pin, "registries": regs, "refused_registries": refused,
                "about": "Each case names its registry by index in registries. Every checker of freshness notes must give each answer here. See tools/make_freshness_vectors.py.",
                "cases": cases}
     OUT.parent.mkdir(parents=True, exist_ok=True)

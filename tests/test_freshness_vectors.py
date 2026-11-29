@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from signet.freshness import FreshnessError, check_note
-from signet.registry import load_registry
+from signet.registry import RegistryError, load_registry
 
 VECTORS = json.loads((Path(__file__).resolve().parent.parent / "docs" / "vectors"
                       / "signet-freshness-vectors-v1.json").read_text())
@@ -24,6 +24,12 @@ def test_freshness_vectors(case):
     except FreshnessError:
         accepted = False
     assert accepted == case["accept"]
+
+
+@pytest.mark.parametrize("text", VECTORS["refused_registries"])
+def test_registries_that_misuse_the_freshness_purpose_are_refused(text):
+    with pytest.raises(RegistryError):
+        load_registry(text, VECTORS["root"])
 
 
 def test_the_vectors_cover_both_answers():

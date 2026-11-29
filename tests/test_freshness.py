@@ -142,6 +142,22 @@ def test_an_edited_time_breaks_the_signature_and_odd_shapes_are_refused(keys):
         check_note(b'{"schema": "signet-freshness/1", "schema": "x"}', registry, now_ms=T0, max_age_ms=HOUR)
 
 
+def test_a_correct_signature_under_another_key_id_or_with_another_version_field_is_refused(keys):
+    from signet.freshness import _signing_input
+    root, fresh, zeta = keys
+    registry, _ = make(root, fresh, zeta)
+    digest = registry_digest(registry)
+    base = {"schema": "signet-freshness/1", "registry_version": 1, "registry_digest": digest, "at_ms": T0}
+    good = dict(base, signature=(b"fresh-1:" + fresh.sign(_signing_input(1, digest, T0))).hex())
+    check_note(canonical(good), registry, now_ms=T0, max_age_ms=HOUR)
+    other_id = dict(base, signature=(b"fresh-9:" + fresh.sign(_signing_input(1, digest, T0))).hex())
+    with pytest.raises(FreshnessError, match="not the registry's current freshness key"):
+        check_note(canonical(other_id), registry, now_ms=T0, max_age_ms=HOUR)
+    wrong_version = dict(base, registry_version=2, signature=(b"fresh-1:" + fresh.sign(_signing_input(2, digest, T0))).hex())
+    with pytest.raises(FreshnessError, match="another content|version"):
+        check_note(canonical(wrong_version), registry, now_ms=T0, max_age_ms=HOUR)
+
+
 def test_a_limit_outside_one_millisecond_to_a_day_is_refused(keys):
     root, fresh, zeta = keys
     registry, _ = make(root, fresh, zeta)

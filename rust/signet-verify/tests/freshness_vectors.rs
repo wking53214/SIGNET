@@ -12,14 +12,29 @@ fn n(c: &Value, k: &str) -> i64 {
     c.as_obj().unwrap()[k].as_int().unwrap()
 }
 
-#[test]
-fn every_freshness_answer_matches() {
+fn vectors() -> std::collections::BTreeMap<String, Value> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../docs/vectors/signet-freshness-vectors-v1.json"
     );
-    let v = loads(&std::fs::read(path).expect("the vectors file"), 1 << 22, 16)
-        .expect("the vectors file reads strictly");
+    loads(&std::fs::read(path).expect("the vectors file"), 1 << 22, 16)
+        .expect("the vectors file reads strictly")
+}
+
+#[test]
+fn registries_that_misuse_the_freshness_purpose_are_refused() {
+    let v = vectors();
+    let root = v["root"].as_str().unwrap();
+    let list = v["refused_registries"].as_arr().unwrap();
+    assert!(list.len() >= 2);
+    for text in list {
+        assert!(load_registry(text.as_str().unwrap().as_bytes(), root, 1).is_err());
+    }
+}
+
+#[test]
+fn every_freshness_answer_matches() {
+    let v = vectors();
     let regs = v["registries"].as_arr().unwrap();
     let root = v["root"].as_str().unwrap();
     let (mut wrong, mut count) = (vec![], 0);
