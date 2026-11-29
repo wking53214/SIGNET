@@ -5,7 +5,8 @@ envelope is `key_id:signature`, so the first ":" ends the id). ASCII only, so on
 
 A PURPOSE names one kind of thing signed, such as `zeta-lock-result`. Same character rules. Two purposes are
 reserved for signet's own keys and can never be asked for over the socket: `signet-registry` (signs the registry)
-and `signet-log` (signs log checkpoints).
+and `signet-log` (signs log checkpoints). A third, `signet-freshness`, is optional: its one key signs freshness notes
+(`signet.freshness`) and nothing else.
 
 A LABEL is the prefix every byte string signed for a purpose must start with, such as
 `zeta-lock-result-signature/1\\n`. It is printable ASCII ending in a newline, 2 to 128 characters. The libraries
@@ -22,11 +23,13 @@ _NAME = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 REGISTRY_PURPOSE = "signet-registry"
 LOG_PURPOSE = "signet-log"
-RESERVED_PURPOSES = frozenset({REGISTRY_PURPOSE, LOG_PURPOSE})
+FRESHNESS_PURPOSE = "signet-freshness"
+RESERVED_PURPOSES = frozenset({REGISTRY_PURPOSE, LOG_PURPOSE, FRESHNESS_PURPOSE})
 
 #: What signet itself signs: the registry body and a log checkpoint each start with their own label.
 REGISTRY_LABEL = b"signet-registry/1\n"
 CHECKPOINT_LABEL = b"signet-log-checkpoint/1\n"
+FRESHNESS_LABEL = b"signet-freshness/1\n"
 
 
 def check_name(kind: str, value: Any) -> str:
