@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: RACE 9.10 run (branch `signet/race-9.10`, 2026-11-28)
+
+From `a000400` (main after PR #15). Docs only; no code or test changed. No shared test helper was edited.
+
+- Docs: `SIGNET_SCORECARD_v10` (still 8.66; 8.68 once HUMANITY PR #24 merges: Revocation 8.2 to 8.5; the earlier guess
+  of 8.8 is withdrawn as an overstatement; the kernel blocker moves from red to yellow), `SIGNET_THREAT_MODEL_v9` (T6),
+  `SIGNET_INTEGRATION_MATRIX_v5`, README. Records stack-kernel PR #103 and HUMANITY PR #24. (Step 1)
+
 ## Unreleased: RACE 9.9 run (branch `signet/race-9.9`, 2026-11-28)
 
 From `7648da2` (main after PR #14, which carried RACE 9.8 Steps 20 to 25 that PR #13 missed). Docs only; no code or test changed. No shared test helper was edited.
