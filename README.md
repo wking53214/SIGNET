@@ -321,6 +321,11 @@ allowed, with answers that expire (stack-kernel PR #103, merged), and HUMANITY f
 (HUMANITY PR #24, open). Still 8.7 (8.66) until PR #24 merges, then 8.68; see `docs/SIGNET_SCORECARD_v10.md`,
 `docs/SIGNET_THREAT_MODEL_v9.md` and `docs/SIGNET_INTEGRATION_MATRIX_v5.md`.
 
+RACE 9.11 (branch `signet/race-9.11`, docs only): HUMANITY PR #24 is merged, so the mean is now 8.7 (8.68): Revocation
+8.2 to 8.5. The freshness note (above, PR #17, merged) changes no score, because no consumer uses it yet; HUMANITY
+PR #25 (open, off by default) would be the first. See `docs/SIGNET_SCORECARD_v11.md`, `docs/SIGNET_THREAT_MODEL_v10.md`
+and `docs/SIGNET_INTEGRATION_MATRIX_v6.md`.
+
 ## What works
 
 Each line names the test that holds it. A claim without one is not made.
