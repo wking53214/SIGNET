@@ -316,6 +316,11 @@ RACE 9.9 (branch `signet/race-9.9`, docs only): CNS's spine harness checks regis
 PR #199), and stack-kernel's opt-in window limit is used by HUMANITY (HUMANITY PR #23). Now 8.7 (8.66); see
 `docs/SIGNET_SCORECARD_v9.md`, `docs/SIGNET_THREAT_MODEL_v8.md` and `docs/SIGNET_INTEGRATION_MATRIX_v4.md`.
 
+RACE 9.10 (branch `signet/race-9.10`, docs only): the kernel now asks a key status source whether the issuer's key is still
+allowed, with answers that expire (stack-kernel PR #103, merged), and HUMANITY feeds it from the registry check
+(HUMANITY PR #24, open). Still 8.7 (8.66) until PR #24 merges, then 8.68; see `docs/SIGNET_SCORECARD_v10.md`,
+`docs/SIGNET_THREAT_MODEL_v9.md` and `docs/SIGNET_INTEGRATION_MATRIX_v5.md`.
+
 ## What works
 
 Each line names the test that holds it. A claim without one is not made.
