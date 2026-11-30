@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: CNS v4.3.0 spine re-pin (2026-11-30)
+
+The `dev` extra pins zeta `1e5c8cf`, beta `f7e65e2` and delta `6c24899` (from `3ab587a`, `af99433` and `a8f4ffc`), the interconnected `main` commits whose `cns` extra is CNS `v4.3.0`, and the README line that names them. Why: CNS's `contracts/spine-manifest.json` names those commits and its `chains` job requires SIGNET's pins to equal them. No code or test changed. No pre-existing test was edited.
+
 ## Unreleased: RACE 9.11 run (branch `signet/race-9.11`, 2026-11-28)
 
 From `f76b4ef` (main after PR #17). Docs only; no code or test changed. No pre-existing test was edited. No shared test helper was edited.
