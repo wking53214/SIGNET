@@ -299,7 +299,7 @@ A baseline, adversarial investigation and hardening run, on branch `signet/race-
 8.4 after, on demonstrated properties only; what stands between 8.4 and 9.5 is in `docs/SIGNET_SCORECARD_v1.md`.
 Start with that file; the others are `docs/SIGNET_BASELINE_v1.md`, `SIGNET_THREAT_MODEL_v2.md`,
 `SIGNET_SECURITY_ASSESSMENT_v1.md`, `SIGNET_ARCHITECTURE_v1.md`, `SIGNET_OPERATIONS_v3.md`,
-`SIGNET_INTEGRATION_MATRIX_v1.md`, `SIGNET_ADVERSARIAL_TEST_REPORT_v1.md` and `CHANGELOG.md`.
+`SIGNET_INTEGRATION_MATRIX_v1.md`, `SIGNET_ADVERSARIAL_TEST_REPORT_v1.md` and `CHANGELOG.md`. Every saved version of each document, with its date, is listed in `docs/VERSIONS.md`.
 
 RACE 9.6 (branch `signet/race-9.6`): the trust memory in `rust/signet-verify`, so HUMANITY's Rust issuer checks its
 slip key against the registry at start. Now 8.5 (corrected from 8.6: HUMANITY's
