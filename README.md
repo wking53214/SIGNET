@@ -65,8 +65,8 @@ Every signature in the library is capped by those two sentences. signet is aimed
                                                                           |
    checker (beta / CNS / TIE / issuer)                                    | log checkpoint, registry
    verify = signet.verify.verifier(registry, purpose)                     v
-   registry checked against a PINNED root key          outside anchor (a repository signet's
-                                                        operator cannot rewrite; delta's anchor)
+   registry checked against a PINNED root key          outside anchor (planned: a repository signet's
+                                                        operator cannot rewrite; not set up yet)
 ```
 
 **One key, one job.** Every purpose has its own key. A purpose also has a label: the prefix every byte string signed for
