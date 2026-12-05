@@ -269,7 +269,7 @@ Run on the built code on 2026-11-23. Two holes were found in that run and closed
 
 | # | Attack | What stops it | Held by | Result |
 |---|---|---|---|---|
-| 1 | Read a key from the program that uses it | The key is in another account's files; the caller's process has no key code loaded at all | `test_boundary.py` (both tests) | 🟢 Closed |
+| 1 | Read a key from the program that uses it | The key is in another account's files; the caller's process has no key code loaded at all | `test_boundary.py` (both tests) checks the import graph only; the file separation is shown by `tools/two_accounts.py` in CI (separate accounts job) | 🟢 Closed |
 | 2 | Another account on the machine asks for a signature | The kernel reports the caller's account; not on the purpose's list means refused and logged | `test_an_account_not_allowed_is_refused` | 🟢 Closed |
 | 3 | Use the zeta key to sign a delta receipt (or any bytes) | Each purpose signs only bytes starting with its label; the checker checks the label again | `test_the_zeta_key_cannot_sign_a_delta_receipt`, `test_verifier_refuses_other_purposes_labels_unknown_keys_and_junk` | 🟢 Closed |
 | 4 | Ask for signet's own registry or log key over the socket | Those two purposes are never served to a caller and cannot be configured as caller purposes | `test_an_unknown_or_reserved_purpose_is_refused`, `test_config.py` | 🟢 Closed |
