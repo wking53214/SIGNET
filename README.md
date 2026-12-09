@@ -229,6 +229,26 @@ does not check the signature; the caller checks every signature under the public
 Its tests run it against a stand-in that sends malformed and two-faced replies (`tests/fake_server.rs`) and against
 the real signet started as its own process (`tests/real_signet.rs`).
 
+## Install and test
+
+Linux, Python 3.10 or newer (CI runs 3.10 to 3.13). From a clone:
+
+```
+pip install -e ".[dev]"      # signet, cryptography, pytest, hypothesis, ruff, and zeta, beta and delta at the pinned commits
+python -m pytest -q          # the Python suite
+python -m ruff check .
+signet --help                # the command list
+```
+
+`pip install .` alone installs signet and `cryptography`, which is all a signer or a checker needs. The Rust crates are tested separately, with `SIGNET_PYTHON` naming a Python that has signet installed (the real-signet tests start it as its own process):
+
+```
+cd rust/signet-client && SIGNET_PYTHON=$(which python) cargo test --locked
+cd rust/signet-verify && SIGNET_PYTHON=$(which python) cargo test --locked
+```
+
+Checked 2026-12-09 at `c27da61`, Python 3.13, fresh virtual environment: 348 passed, none skipped (`conftest.py` fails a run on a skip); `ruff check` clean; client 13 passed (2 unit, 5 fake_server, 6 real_signet); verifier 11 passed (1 differential, 2 freshness vectors, 4 trust, 4 vectors). Not run for this note: `tools/two_accounts.py` (needs `sudo` and new accounts) and the witness drill (needs the network and Sigstore).
+
 ## Running it
 
 Linux only: `SO_PEERCRED` is how signet learns the caller's account, and signet refuses to start without it.
