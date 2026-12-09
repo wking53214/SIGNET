@@ -29,7 +29,7 @@ writes down every signature it makes, plus one signed list of keys that every ch
   libraries keep their own rules, and their checkers keep the final say.
 - **Depends on.** The Python standard library and `cryptography` (Ed25519 through OpenSSL). Nothing in the package
   imports any other ≡TACK repository. The tests install zeta, beta and delta from the `dev` extra to prove the plug fits.
-- **Depended on by.** Nothing yet. Phase 2 wires it into CNS's spine runner and the HUMANITY issuer.
+- **Depended on by.** CNS's spine runner and the HUMANITY issuer use it, in part (see "Partly wired in" under Limits).
 - **Verified versus declared.** Every line under "What works" names the test that holds it. Every limit under "Limits" is
   either asserted by a test or stated as not established.
 - **Failure behavior.** Closed, everywhere. A refused request, a signet that is down, a log that cannot be written, an
