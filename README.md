@@ -412,7 +412,7 @@ Each line names the test that holds it. A claim without one is not made.
 
 ## Ceilings code cannot fix
 
-- The repository is one day old, with one maintainer. No second person has reviewed it.
+- The repository's first commit is dated 2026-11-23, so it was about two weeks old on 2026-12-09, with one maintainer. No second person has reviewed it.
 - No outside user. Every consumer it was tested against has the same author.
 - No independent implementation of the registry or log format exists. Phase 5 is the attempt.
 
