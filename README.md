@@ -1,7 +1,8 @@
 # SIGNET
 
 > **Status, checked 2026-11-23 on branch `signet/outside-anchor` (from `6627bea` on main).** Version `0.1.0`, not tagged.
-> Here: `python -m pytest -q` gives **139 passed, none skipped** on Python 3.13 (EXECUTED); `ruff check .` is clean
+> Here: `python -m pytest -q` gave **139 passed, none skipped** on Python 3.13 on that date (EXECUTED); re-run 2026-12-09 at
+> `ba8c40e`: **348 passed, none skipped** on Python 3.13 and on 3.11 (EXECUTED); `ruff check .` is clean
 > (EXECUTED); the Rust client's `cargo test` passes 12 tests, with `cargo fmt --check` and `cargo clippy -D warnings`
 > clean (EXECUTED). GitHub CI on main at `6627bea` passed on Python 3.10 to 3.13 (EXECUTED by GitHub, before this
 > branch). The `dev` extra pins zeta `7069e7f`, beta `d42475b` and delta `e635b4a`, the commits CNS's
