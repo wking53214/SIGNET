@@ -307,6 +307,14 @@ socket. A socket file left by a signet that died is reclaimed.
 That line's signature was never released (lines are synced before signatures leave), so removing the partial line is
 safe, but signet will not decide that for the operator: check the line, remove it, start again.
 
+## Outside anchor: built, running, deferred
+
+Read from GitHub on 2026-12-09:
+
+- **Built.** `signet_anchor` publishes registries and checkpoints to an append-only directory, checks the live log against it, and checks witness records (`python -m signet_anchor`; `docs/OUTSIDE_ANCHOR_v1.md`). It is tested here.
+- **Running.** The `witness` workflow runs hourly from `main` and its latest scheduled run succeeded. The `anchor` branch holds one commit with only a `README.md`: no checkpoint has been published to it, so the witness has nothing to record yet. The `witness-drill` workflow (a throwaway signet and the attacks the witness must catch) also passed.
+- **Deferred.** The protected repository that signet's operator cannot rewrite. The `anchor` branch is not protected, and no ruleset applies to it. Until that exists, the anchor shows the mechanism and does not protect anything (see Limits).
+
 ## Threat model, purple-teamed
 
 Red: how would someone get a signature they should not have, or hide one? Blue: what stops it, and which test holds it.
