@@ -1,12 +1,15 @@
 # SIGNET
 
-> **Status, checked 2026-11-23 on branch `signet/outside-anchor` (from `6627bea` on main).** Version `0.1.0`, not tagged.
-> Here: `python -m pytest -q` gives **139 passed, none skipped** on Python 3.13 (EXECUTED); `ruff check .` is clean
-> (EXECUTED); the Rust client's `cargo test` passes 12 tests, with `cargo fmt --check` and `cargo clippy -D warnings`
+> **Status, checked 2026-11-23 on branch `signet/outside-anchor` (from `6627bea` on main; that branch is long merged, and the
+> 2026-12-09 re-run below is at `ba8c40e` on `claude/circuit-validation-benchmark-8nelby`).** Version `0.1.0`, not tagged.
+> Here: `python -m pytest -q` gave **139 passed, none skipped** on Python 3.13 on that date (EXECUTED); re-run 2026-12-09 at
+> `ba8c40e`: **348 passed, none skipped** on Python 3.13 and on 3.11 (EXECUTED); `ruff check .` is clean
+> (EXECUTED); the Rust client's `cargo test` passed 12 tests on that date and passes 13 on 2026-12-09 (2 unit, 5 fake_server, 6 real_signet;
+> the real_signet tests need `SIGNET_PYTHON`), with `cargo fmt --check` and `cargo clippy -D warnings`
 > clean (EXECUTED). GitHub CI on main at `6627bea` passed on Python 3.10 to 3.13 (EXECUTED by GitHub, before this
 > branch). The `dev` extra pins zeta `7069e7f`, beta `d42475b` and delta `e635b4a`, the commits CNS's
 > `contracts/spine-manifest.json` names; CNS checks that they match. Not run: any platform other than Linux.
-> Phase 2 of 5 done; phase 3's anchor mechanism built, its protected repository deferred (see "Where this goes next").
+> Phase 2 of 5 in progress (see the table under "Where this goes next"); phase 3's anchor mechanism built, its protected repository deferred (see "Where this goes next").
 
 The keyholder for the library. One small program that holds every signing key, signs only what each key is for, and
 writes down every signature it makes, plus one signed list of keys that every checker reads.
@@ -26,7 +29,7 @@ writes down every signature it makes, plus one signed list of keys that every ch
   libraries keep their own rules, and their checkers keep the final say.
 - **Depends on.** The Python standard library and `cryptography` (Ed25519 through OpenSSL). Nothing in the package
   imports any other ≡TACK repository. The tests install zeta, beta and delta from the `dev` extra to prove the plug fits.
-- **Depended on by.** Nothing yet. Phase 2 wires it into CNS's spine runner and the HUMANITY issuer.
+- **Depended on by.** CNS's spine runner and the HUMANITY issuer use it, in part (see "Partly wired in" under Limits).
 - **Verified versus declared.** Every line under "What works" names the test that holds it. Every limit under "Limits" is
   either asserted by a test or stated as not established.
 - **Failure behavior.** Closed, everywhere. A refused request, a signet that is down, a log that cannot be written, an
@@ -38,7 +41,7 @@ License: Apache-2.0 (`LICENSE`, `NOTICE`). Copyright 2026 William N. King.
 ## The problem this solves
 
 Over November 2026 the library gained five signing slots: zeta signs lock results, beta checks them, delta signs
-receipts and checkpoints, HERALD signs its export, the HUMANITY issuer signs slips. Each slot was built the same careful
+receipts and checkpoints, HERALD signs its export (with a key it is handed; nothing wires it to signet yet), the HUMANITY issuer signs slips. Each slot was built the same careful
 way: the library builds the exact bytes, calls a `sign` it is handed, and holds no key. Each README then carries the same
 two sentences, because they are true:
 
@@ -47,6 +50,28 @@ two sentences, because they are true:
 2. **Keys, trust and revocation are the deployer's.** Five slots, five trust lists, no place to revoke a key once.
 
 Every signature in the library is capped by those two sentences. signet is aimed at the cap, not at any one slot.
+
+## Components
+
+Where each piece sits. "Signer" code runs only inside signet's own account. "Caller" code is what a program that needs a signature imports. "Checker" code is what a program that checks signatures imports. "Shared" is a format or rule that more than one side reads. The sides are read from each module's imports and docstring (checked 2026-12-09); `tests/test_boundary.py` holds the rule that `signet.client`, `signet.verify` and `signet.registry` never import `signet.keys`, `signet.server`, `signet.log` or `signet.config`.
+
+| Component | What it does | Side |
+|---|---|---|
+| `signet/server.py`, `signet/__main__.py` | The signer program (`signet serve`) and the `signet` command | Signer |
+| `signet/keys.py` | Reads private key files and refuses unsafe permissions | Signer |
+| `signet/log.py` | The signature log and its checkpoints | Signer |
+| `signet/config.py` | The `signet-config/1` file: which key signs what, for whom | Signer |
+| `signet/client.py` | `signer(sock, purpose)`: asks signet for a signature, fails closed | Caller |
+| `signet/verify.py` | `verifier(registry, purpose)`: checks a signature against the registry | Checker |
+| `signet/trust.py` | A checker's memory of accepted registries (refuses old, forked or resurrected ones) | Checker |
+| `signet/registry.py` | The signed key registry: format, writing and loading | Shared (signet writes it, checkers read it) |
+| `signet/freshness.py` | A signed note that a registry was still newest at a stated time | Shared |
+| `signet/approval.py` | Approval rules for purposes that need approvers' signatures | Shared |
+| `signet/protocol.py`, `signet/names.py`, `signet/strict.py` | The socket frame format, the name rules, and the strict JSON reader and writer | Shared |
+| `signet_anchor/` | Outside anchor and witness: publishes registries and checkpoints, checks the live log against them (`python -m signet_anchor`). Portable on purpose (see `docs/OUTSIDE_ANCHOR_v1.md`) | Separate tool |
+| `rust/signet-client/` | Rust twin of `signet.client` | Caller |
+| `rust/signet-verify/` | Independent Rust checker of the registry, signatures, checkpoints and freshness notes. Shares no code with signet | Checker |
+| `tools/` | Test vector makers, `two_accounts.py` (two-account separation check) and the witness drill | Tools |
 
 ## How it works
 
@@ -204,6 +229,26 @@ does not check the signature; the caller checks every signature under the public
 Its tests run it against a stand-in that sends malformed and two-faced replies (`tests/fake_server.rs`) and against
 the real signet started as its own process (`tests/real_signet.rs`).
 
+## Install and test
+
+Linux, Python 3.10 or newer (CI runs 3.10 to 3.13). From a clone:
+
+```
+pip install -e ".[dev]"      # signet, cryptography, pytest, hypothesis, ruff, and zeta, beta and delta at the pinned commits
+python -m pytest -q          # the Python suite
+python -m ruff check .
+signet --help                # the command list
+```
+
+`pip install .` alone installs signet and `cryptography`, which is all a signer or a checker needs. The Rust crates are tested separately, with `SIGNET_PYTHON` naming a Python that has signet installed (the real-signet tests start it as its own process):
+
+```
+cd rust/signet-client && SIGNET_PYTHON=$(which python) cargo test --locked
+cd rust/signet-verify && SIGNET_PYTHON=$(which python) cargo test --locked
+```
+
+Checked 2026-12-09 at `c27da61`, Python 3.13, fresh virtual environment: 348 passed, none skipped (`conftest.py` fails a run on a skip); `ruff check` clean; client 13 passed (2 unit, 5 fake_server, 6 real_signet); verifier 11 passed (1 differential, 2 freshness vectors, 4 trust, 4 vectors). Not run for this note: `tools/two_accounts.py` (needs `sudo` and new accounts) and the witness drill (needs the network and Sigstore).
+
 ## Running it
 
 Linux only: `SO_PEERCRED` is how signet learns the caller's account, and signet refuses to start without it.
@@ -262,6 +307,14 @@ socket. A socket file left by a signet that died is reclaimed.
 That line's signature was never released (lines are synced before signatures leave), so removing the partial line is
 safe, but signet will not decide that for the operator: check the line, remove it, start again.
 
+## Outside anchor: built, running, deferred
+
+Read from GitHub on 2026-12-09:
+
+- **Built.** `signet_anchor` publishes registries and checkpoints to an append-only directory, checks the live log against it, and checks witness records (`python -m signet_anchor`; `docs/OUTSIDE_ANCHOR_v1.md`). It is tested here.
+- **Running.** The `witness` workflow is scheduled hourly from `main`; GitHub starts scheduled runs less often than that (recent runs were 6 to 14 hours apart on 2026-12-09), and the latest one succeeded. The `anchor` branch holds one commit with only a `README.md`: no checkpoint has been published to it, so the witness has nothing to record yet. The `witness-drill` workflow (a throwaway signet and the attacks the witness must catch) also passed.
+- **Deferred.** The protected repository that signet's operator cannot rewrite. The `anchor` branch is not protected, and no ruleset applies to it. Until that exists, the anchor shows the mechanism and does not protect anything (see Limits).
+
 ## Threat model, purple-teamed
 
 Red: how would someone get a signature they should not have, or hide one? Blue: what stops it, and which test holds it.
@@ -283,7 +336,7 @@ Run on the built code on 2026-11-23. Two holes were found in that run and closed
 | 12 | Kill signet mid-burst and restart | One verified history continues; the stale socket is reclaimed | `test_sigkill_then_restart_keeps_one_verified_history` | 🟢 Closed |
 | 13 | 🔴 Take over an ALLOWED caller and ask for a real-looking signature on fake content | Not stoppable by a signer that does not understand the content. Every such signature is in the log, counted and attributed, for an auditor to match against the ledger it should match. For a purpose with an approval rule, see threat 18 | log tests | 🔴 Residual, now visible (closed by rows 18 to 20 for a purpose with an approval rule) |
 | 14 | 🔴 Take over signet's own account, or root | Reads the keys, rewrites the whole log consistently | `test_a_rewritten_chain_is_not_found_by_the_log_alone` asserts the limit | 🔴 Residual: published checkpoints show a rewrite after the fact; a hardware key is the fix |
-| 23 | Rewrite the whole log, cut history off, fork it, or replay an older registry, after an anchor holds checkpoints and registries | `signet_anchor`: the live log must match every anchored checkpoint; registries only go up | `test_a_whole_rewrite_the_log_alone_cannot_see_is_found`, `test_lost_history_is_found`, `test_a_fork_is_found_and_a_rewritten_log_cannot_be_published`, `test_the_anchor_is_the_checkers_memory_of_the_newest_registry` | 🟡 Built, chained (schema 2 checkpoints) and witnessed in Rekor, proven by `witness-drill` against the real log (5 of 5 attacks caught); the production witness is merged and runs hourly, but no checkpoint has been published to the `anchor` branch yet, so it anchors nothing today (docs/SIGNET_OPERATIONS_v1.md) |
+| 23 | Rewrite the whole log, cut history off, fork it, or replay an older registry, after an anchor holds checkpoints and registries | `signet_anchor`: the live log must match every anchored checkpoint; registries only go up | `test_a_whole_rewrite_the_log_alone_cannot_see_is_found`, `test_lost_history_is_found`, `test_a_fork_is_found_and_a_rewritten_log_cannot_be_published`, `test_the_anchor_is_the_checkers_memory_of_the_newest_registry` | 🟡 Built, chained (schema 2 checkpoints) and witnessed in Rekor, proven by `witness-drill` against the real log (5 of 5 attacks caught); the production witness is merged and scheduled hourly (scheduled runs come less often), but no checkpoint has been published to the `anchor` branch yet, so it anchors nothing today (docs/SIGNET_OPERATIONS_v1.md) |
 | 15 | Flood signet with refused requests to fill its disk | Each refusal is logged with the account that sent it; a full disk then refuses everyone (closed, not open) | `tests/test_flood.py` | 🟢 Closed: a per-account refusal budget with summary lines, a disk floor, and a connection cap answered `busy`. Holding every slot still denies service (availability only) |
 | 16 | Answer a Rust caller with a reply that says two things (a key twice, a float, trailing bytes) | The Rust client's own strict reader refuses each; a squatter is not sent the bytes at all when `expected_uid` is passed | `fake_server.rs::every_two_faced_or_malformed_reply_is_unavailable`, `a_program_on_the_path_under_another_account_is_sent_nothing` | 🟢 Closed |
 | 17 | Run signet and its callers as one account (a one-user machine such as a Chromebook's Linux container) | signet prints a warning for every purpose whose allowed accounts include its own; the separation is gone for that caller and signet says so | `test_a_purpose_open_to_signets_own_account_is_warned_about`, `test_only_the_purpose_that_shares_the_account_is_named`, `test_a_separate_account_gets_no_warning` | 🟡 A warning, not a refusal: it names the problem and does not fix it |
@@ -410,7 +463,7 @@ Each line names the test that holds it. A claim without one is not made.
 
 ## Ceilings code cannot fix
 
-- The repository is one day old, with one maintainer. No second person has reviewed it.
+- The repository's first commit is dated 2026-11-23, so it was about two weeks old on 2026-12-09, with one maintainer. No second person has reviewed it.
 - No outside user. Every consumer it was tested against has the same author.
 - No independent implementation of the registry or log format exists. Phase 5 is the attempt.
 
