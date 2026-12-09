@@ -1,6 +1,7 @@
 # SIGNET
 
-> **Status, checked 2026-11-23 on branch `signet/outside-anchor` (from `6627bea` on main).** Version `0.1.0`, not tagged.
+> **Status, checked 2026-11-23 on branch `signet/outside-anchor` (from `6627bea` on main; that branch is long merged, and the
+> 2026-12-09 re-run below is at `ba8c40e` on `claude/circuit-validation-benchmark-8nelby`).** Version `0.1.0`, not tagged.
 > Here: `python -m pytest -q` gave **139 passed, none skipped** on Python 3.13 on that date (EXECUTED); re-run 2026-12-09 at
 > `ba8c40e`: **348 passed, none skipped** on Python 3.13 and on 3.11 (EXECUTED); `ruff check .` is clean
 > (EXECUTED); the Rust client's `cargo test` passed 12 tests on that date and passes 13 on 2026-12-09 (2 unit, 5 fake_server, 6 real_signet;
