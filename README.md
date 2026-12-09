@@ -51,6 +51,28 @@ two sentences, because they are true:
 
 Every signature in the library is capped by those two sentences. signet is aimed at the cap, not at any one slot.
 
+## Components
+
+Where each piece sits. "Signer" code runs only inside signet's own account. "Caller" code is what a program that needs a signature imports. "Checker" code is what a program that checks signatures imports. "Shared" is a format or rule that more than one side reads. The sides are read from each module's imports and docstring (checked 2026-12-09); `tests/test_boundary.py` holds the rule that `signet.client`, `signet.verify` and `signet.registry` never import `signet.keys`, `signet.server`, `signet.log` or `signet.config`.
+
+| Component | What it does | Side |
+|---|---|---|
+| `signet/server.py`, `signet/__main__.py` | The signer program (`signet serve`) and the `signet` command | Signer |
+| `signet/keys.py` | Reads private key files and refuses unsafe permissions | Signer |
+| `signet/log.py` | The signature log and its checkpoints | Signer |
+| `signet/config.py` | The `signet-config/1` file: which key signs what, for whom | Signer |
+| `signet/client.py` | `signer(sock, purpose)`: asks signet for a signature, fails closed | Caller |
+| `signet/verify.py` | `verifier(registry, purpose)`: checks a signature against the registry | Checker |
+| `signet/trust.py` | A checker's memory of accepted registries (refuses old, forked or resurrected ones) | Checker |
+| `signet/registry.py` | The signed key registry: format, writing and loading | Shared (signet writes it, checkers read it) |
+| `signet/freshness.py` | A signed note that a registry was still newest at a stated time | Shared |
+| `signet/approval.py` | Approval rules for purposes that need approvers' signatures | Shared |
+| `signet/protocol.py`, `signet/names.py`, `signet/strict.py` | The socket frame format, the name rules, and the strict JSON reader and writer | Shared |
+| `signet_anchor/` | Outside anchor and witness: publishes registries and checkpoints, checks the live log against them (`python -m signet_anchor`). Portable on purpose (see `docs/OUTSIDE_ANCHOR_v1.md`) | Separate tool |
+| `rust/signet-client/` | Rust twin of `signet.client` | Caller |
+| `rust/signet-verify/` | Independent Rust checker of the registry, signatures, checkpoints and freshness notes. Shares no code with signet | Checker |
+| `tools/` | Test vector makers, `two_accounts.py` (two-account separation check) and the witness drill | Tools |
+
 ## How it works
 
 ```
