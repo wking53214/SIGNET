@@ -41,7 +41,7 @@ License: Apache-2.0 (`LICENSE`, `NOTICE`). Copyright 2026 William N. King.
 ## The problem this solves
 
 Over November 2026 the library gained five signing slots: zeta signs lock results, beta checks them, delta signs
-receipts and checkpoints, HERALD signs its export, the HUMANITY issuer signs slips. Each slot was built the same careful
+receipts and checkpoints, HERALD signs its export (with a key it is handed; nothing wires it to signet yet), the HUMANITY issuer signs slips. Each slot was built the same careful
 way: the library builds the exact bytes, calls a `sign` it is handed, and holds no key. Each README then carries the same
 two sentences, because they are true:
 
