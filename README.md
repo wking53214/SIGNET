@@ -9,7 +9,7 @@
 > clean (EXECUTED). GitHub CI on main at `6627bea` passed on Python 3.10 to 3.13 (EXECUTED by GitHub, before this
 > branch). The `dev` extra pins zeta `7069e7f`, beta `d42475b` and delta `e635b4a`, the commits CNS's
 > `contracts/spine-manifest.json` names; CNS checks that they match. Not run: any platform other than Linux.
-> Phase 2 of 5 done; phase 3's anchor mechanism built, its protected repository deferred (see "Where this goes next").
+> Phase 2 of 5 in progress (see the table under "Where this goes next"); phase 3's anchor mechanism built, its protected repository deferred (see "Where this goes next").
 
 The keyholder for the library. One small program that holds every signing key, signs only what each key is for, and
 writes down every signature it makes, plus one signed list of keys that every checker reads.
