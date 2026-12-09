@@ -66,8 +66,8 @@ signet's operator can rewrite it.
 
 ## Moving it to the new repository
 
-`signet_anchor` imports only signet's caller-side modules (`signet.registry`, `signet.verify`, `signet.strict`) and
-the read-only log check (`signet.log.verify_file`). It never imports signet's key store, server or config, and nothing
+`signet_anchor` imports only signet's caller-side modules (`signet.registry`, `signet.verify`, `signet.strict`, `signet.trust`) and
+the read-only log checks (`signet.log.verify_file`, `signet.log.head_at`). It never imports signet's key store, server or config, and nothing
 in `signet` imports it. Both are held by tests. To move it:
 
 1. Copy `signet_anchor/`, `tests/test_anchor.py`, `tests/instance.py` (the test helper it uses) and this file into the
