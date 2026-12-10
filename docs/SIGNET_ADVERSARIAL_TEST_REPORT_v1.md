@@ -54,3 +54,5 @@ Earlier drill run 46042291028 made Rekor entries 4150630982, 4150631277 and 4150
 | The anchor branch README says a ruleset protects it; GitHub's rules API lists none | probe P7 | UNKNOWN, owner to check |
 | signet's canonical writer escapes DEL (0x7f); a second implementation written from the docs did not | the differential test (Step 7) | fixed in the new verifier; no signet format allows DEL in a signed string today |
 | `two_accounts.py` used a non-blocking read on a text stream | the first CI run of the job | fixed (Step 6 fix commit) |
+
+Correction 2026-12-10, to the anchor README row above: the anchor README now says the ruleset is planned; no ruleset exists as of this date (GitHub shows no rule on `anchor`: branch protection returns 404 and the rulesets list is empty). The row is left as written.
