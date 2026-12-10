@@ -58,7 +58,7 @@ none of it is a matter of more tests or more documentation.
 5. 🔴 **The production witness is not confirmed running.** Merged to main (PR #8, 2026-11-27); scheduled hourly. Still
    needs: the `SIGNET_ROOT_KEY` repository variable (not readable from this session), a real signet publishing checkpoints to the `anchor` branch, and the anchor branch's protection confirmed
    (the rules API lists none today). Update 2026-12-10: checked again; no ruleset and no branch protection exist on
-   `anchor`, and its README now says the ruleset is planned, so this is open, not unconfirmed.
+   `anchor`, and its README now says the ruleset is planned, so this is open, not unconfirmed. Later update 2026-12-10: the owner then created the ruleset `anchor-protection` (active, target `anchor` only, empty bypass list, rules block deletion and block force pushes), GitHub shows `anchor` as protected, and the anchor README now says it is in place (PR #30). The note above is left as written.
 6. 🔴 **No real deployment.** The only owner machine is a one-account Chromebook container; the separation is proven
    in CI, not in use.
 
