@@ -26,6 +26,9 @@ may connect, so any account could otherwise hold a thread per connection or fill
     so no share is kept until it is set): one more from that account is answered `busy` the same way, and the other
     accounts' share stays free. A share caps each account; it reserves nothing, so enough accounts together can still
     fill `max_connections`;
+  - a connection's slot is given back just before its reply is written, not after, so a caller that reads the reply
+    and reconnects always finds the slot free. The count can therefore briefly under-report: a connection that is
+    still writing its reply no longer counts against either limit;
   - each account may have `per_account` refusals written one by one per `window_ms`; further refusals in that window
     are still refused and answered, but only counted, and written as one `suppressed` summary line per account when
     the window ends (or when signet stops);
