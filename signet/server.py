@@ -65,7 +65,7 @@ from . import keys as key_store
 from .config import Config
 from .log import LogError, SignatureLog
 from .approval import counted
-from .protocol import MAX_APPROVAL_LEN, MAX_APPROVALS, VERSION, FrameError, read_frame, write_frame
+from .protocol import MAX_APPROVAL_LEN, MAX_APPROVALS, MAX_FRAME, VERSION, FrameError, read_frame, write_frame
 from .strict import FormatError, canonical, loads
 from .verify import CHECKPOINT_SCHEMA, checkpoint_signing_input
 
@@ -142,6 +142,39 @@ class SigningRate:
                 return False
             recent.append(now)
             return True
+
+
+BUSY_DRAIN_SECONDS = 0.05  # the whole time the listening thread may spend reading one turned-away caller's request
+
+
+def _drain_request(sock: socket.socket) -> None:
+    """Read and discard one request frame from a caller about to be answered `busy`, so that closing the connection
+    does not reset a caller that is still sending. Bounded by MAX_FRAME and by one deadline for the whole read: a
+    caller that sends nothing, sends slowly or claims too much costs the listening thread at most that deadline."""
+    end = time.monotonic() + BUSY_DRAIN_SECONDS
+    header = b""
+    want = 4
+    try:
+        while want:
+            left = end - time.monotonic()
+            if left <= 0:
+                return
+            sock.settimeout(left)
+            chunk = sock.recv(min(want, 65536))
+            if not chunk:
+                return
+            if len(header) < 4:
+                header += chunk
+                if len(header) < 4:
+                    want = 4 - len(header)
+                    continue
+                (want,) = struct.unpack(">I", header)
+                if want > MAX_FRAME:
+                    return
+                continue
+            want -= len(chunk)
+    except OSError:
+        return  # includes the timeout; the answer below is still tried
 
 
 class ConnectionSlots:
@@ -409,6 +442,7 @@ def build(config: Config) -> Tuple[socketserver.ThreadingUnixStreamServer, Signa
             reason = slots.take(uid)
             if reason:
                 busy["count"] += 1
+                _drain_request(request)
                 try:
                     request.settimeout(0.05)
                     write_frame(request, {"v": VERSION, "ok": False, "code": "busy", "reason": reason})
