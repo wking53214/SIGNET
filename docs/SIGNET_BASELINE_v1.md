@@ -115,6 +115,8 @@ day the gap closes.
 | P7 | GitHub rules active on the `anchor` branch (`GET /repos/wking53214/signet/rules/branches/anchor`) | **Empty list.** The branch README says a no-bypass ruleset protects it. Either the ruleset is not active on that branch or this session's token cannot see it: UNKNOWN which, needs a look in the repository's Settings |
 | P8 | One run of a 2,000-refusal flood with stderr not drained timed out a client at 10 s; a repeat of 5,000 did not reproduce it | UNKNOWN. Recorded, not counted |
 
+Correction 2026-12-10, to the P7 row above: the anchor README now says the ruleset is planned; no ruleset exists as of this date (GitHub shows no rule on `anchor`: branch protection returns 404 and the rulesets list is empty). The P7 row is left as written.
+
 ## 7. Baseline scorecard
 
 Scored against the mission's standard: the property must be demonstrated, not documented. 1 to 10.
