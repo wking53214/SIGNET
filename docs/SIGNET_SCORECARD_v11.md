@@ -57,7 +57,8 @@ none of it is a matter of more tests or more documentation.
    and hosts that require notes.
 5. 🔴 **The production witness is not confirmed running.** Merged to main (PR #8, 2026-11-27); scheduled hourly. Still
    needs: the `SIGNET_ROOT_KEY` repository variable (not readable from this session), a real signet publishing checkpoints to the `anchor` branch, and the anchor branch's protection confirmed
-   (the rules API lists none today).
+   (the rules API lists none today). Update 2026-12-10: checked again; no ruleset and no branch protection exist on
+   `anchor`, and its README now says the ruleset is planned, so this is open, not unconfirmed.
 6. 🔴 **No real deployment.** The only owner machine is a one-account Chromebook container; the separation is proven
    in CI, not in use.
 
