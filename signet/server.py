@@ -26,6 +26,9 @@ may connect, so any account could otherwise hold a thread per connection or fill
     so no share is kept until it is set): one more from that account is answered `busy` the same way, and the other
     accounts' share stays free. A share caps each account; it reserves nothing, so enough accounts together can still
     fill `max_connections`;
+  - a connection's slot is given back just before its reply is written, not after, so a caller that reads the reply
+    and reconnects always finds the slot free. The count can therefore briefly under-report: a connection that is
+    still writing its reply no longer counts against either limit;
   - each account may have `per_account` refusals written one by one per `window_ms`; further refusals in that window
     are still refused and answered, but only counted, and written as one `suppressed` summary line per account when
     the window ends (or when signet stops);
@@ -351,6 +354,13 @@ def build(config: Config) -> Tuple[socketserver.ThreadingUnixStreamServer, Signa
     _claim_socket(config.socket)
     timeout = config.request_timeout_ms / 1000
 
+    def release(request: Any) -> None:
+        """Give the request's slot back, once: the handler does it just before the reply, the thread's `finally` for
+        every path that never got there. The second call finds nothing and does nothing."""
+        uid = owners.pop(request, None)
+        if uid is not None:
+            slots.give_back(uid)
+
     class Handler(socketserver.BaseRequestHandler):
         def handle(self) -> None:
             sock: socket.socket = self.request
@@ -376,13 +386,14 @@ def build(config: Config) -> Tuple[socketserver.ThreadingUnixStreamServer, Signa
                           file=sys.stderr, flush=True)
                 except OSError:
                     pass  # stderr is gone (its reader exited); the refusal is in the log, and the caller still hears it
+            release(sock)  # before the reply, so a caller that reads it and reconnects finds its slot free
             try:
                 write_frame(sock, answer)
             except OSError:
                 pass  # the caller left; a signature it did not receive is still in the log
 
     slots = ConnectionSlots(config.max_connections, config.max_connections_per_account)
-    owners: Dict[int, int] = {}
+    owners: Dict[Any, int] = {}
     busy = {"count": 0}
 
     class Server(socketserver.ThreadingUnixStreamServer):
@@ -406,15 +417,14 @@ def build(config: Config) -> Tuple[socketserver.ThreadingUnixStreamServer, Signa
                 self.shutdown_request(request)
                 signer.budget.count(uid)
                 return
-            owners[request.fileno()] = uid  # whose slot to give back; a descriptor is not reused while open
+            owners[request] = uid  # whose slot to give back; keyed by the socket object, not its descriptor
             super().process_request(request, client_address)
 
         def process_request_thread(self, request: Any, client_address: Any) -> None:
-            uid = owners.pop(request.fileno())  # taken while the descriptor is still open, so it cannot be reused yet
             try:
                 super().process_request_thread(request, client_address)
             finally:
-                slots.give_back(uid)
+                release(request)
 
     old = os.umask(0o111)
     try:
