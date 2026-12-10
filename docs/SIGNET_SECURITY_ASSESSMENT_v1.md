@@ -41,7 +41,7 @@ listed as a remaining weakness, not claimed.
 | Runs under its own account | Proven in CI with three real accounts and the shipped systemd unit | CI `separate accounts` (EXECUTED) |
 | Monitoring | `signet status` gives a JSON health line and exit code; nothing wires it to an alert yet | test (EXECUTED) |
 | Witness keeps running | `.github/workflows/witness.yml` runs hourly **once merged to main** and once the repository variable `SIGNET_ROOT_KEY` is set. Not yet running | INSPECTED |
-| Anchor branch protection | UNKNOWN (rules API lists none) | probe P7 |
+| Anchor branch protection | UNKNOWN (rules API lists none). Update 2026-12-10: checked with GitHub's API. The rulesets list is empty, `anchor` has no branch protection (404) and no rule applies to it. The anchor README now says the ruleset is planned, not in place. | probe P7 |
 | Log growth over years | **No rotation.** `verify_file` reads the whole log at start, so start time and memory grow with history | INSPECTED |
 | Suppressed-refusal counts | Lost if signet is killed with SIGKILL before the window ends (the refusals themselves were never signatures) | INSPECTED |
 | Key loss and compromise | Runbook rehearsed by tests; root still a hand re-pin; keys still files | `test_key_recovery.py` (EXECUTED) |

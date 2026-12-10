@@ -49,6 +49,8 @@ one-user machine"). Run signet in its own container or a second user inside the 
 
 Before relying on the anchor branch, confirm in the repository's Settings, Rules, that a ruleset blocking force pushes
 and deletion applies to `anchor` with no bypass. GitHub's rules API listed none on 2026-11-27.
+Update 2026-12-10: checked again. No ruleset and no branch protection exist on `anchor`; its README now says the ruleset
+is planned. Treat the anchor branch as unprotected until the owner sets it up.
 
 ## Checkers
 
