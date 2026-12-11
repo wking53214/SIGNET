@@ -60,7 +60,8 @@ Dates are the first date written in each file (usually its own date line).
 
 | Version | File | Date | Status | Cited by README |
 |---:|---|---|---|---|
-| v1 | [`KEY_RECOVERY_v1.md`](KEY_RECOVERY_v1.md) | 2026-11-23 | latest | yes |
+| v2 | [`KEY_RECOVERY_v2.md`](KEY_RECOVERY_v2.md) | 2026-12-11 | latest | yes |
+| v1 | [`KEY_RECOVERY_v1.md`](KEY_RECOVERY_v1.md) | 2026-11-23 | earlier | no |
 
 ## Outside Anchor
 

@@ -29,19 +29,23 @@ writes down every signature it makes, plus one signed list of keys that every ch
   libraries keep their own rules, and their checkers keep the final say.
 - **Depends on.** The Python standard library and `cryptography` (Ed25519 through OpenSSL). Nothing in the package
   imports any other ≡TACK repository. The tests install zeta, beta and delta from the `dev` extra to prove the plug fits.
+  `python -m signet_anchor check-witness --sigstore-identity ...` also needs the `sigstore` command (`signet_anchor/witness.py`); without it that check fails closed.
 - **Depended on by.** CNS's spine runner and the HUMANITY issuer use it, in part (see "Partly wired in" under Limits).
+  JUDGE checks signed evidence with `signet.registry` and `signet.verify` through its optional `judge[signed]` extra
+  (`judge/signed.py` in JUDGE).
 - **Verified versus declared.** Every line under "What works" names the test that holds it. Every limit under "Limits" is
   either asserted by a test or stated as not established.
 - **Failure behavior.** Closed, everywhere. A refused request, a signet that is down, a log that cannot be written, an
   unexpected answer: each ends with no signature, and the client raises. zeta and beta treat a raising signer as "no
-  Decision" and put the lock state back (`tests/test_interop.py`). signet refuses to start rather than start unsafe.
+  Decision" and put the lock state back (`tests/test_interop.py`). signet refuses to start rather than start unsafe, with
+  one exception: a purpose open to signet's own account gets a warning, not a refusal (threat 17).
 
 License: Apache-2.0 (`LICENSE`, `NOTICE`). Copyright 2026 William N. King.
 
 ## The problem this solves
 
 Over November 2026 the library gained five signing slots: zeta signs lock results, beta checks them, delta signs
-receipts and checkpoints, HERALD signs its export (with a key it is handed; nothing wires it to signet yet), the HUMANITY issuer signs slips. Each slot was built the same careful
+receipts and checkpoints, HERALD signs its export (with a key it is handed; nothing wires it to signet yet), the HUMANITY issuer signs slips. The other four slots were built the same careful
 way: the library builds the exact bytes, calls a `sign` it is handed, and holds no key. Each README then carries the same
 two sentences, because they are true:
 
@@ -53,7 +57,7 @@ Every signature in the library is capped by those two sentences. signet is aimed
 
 ## Components
 
-Where each piece sits. "Signer" code runs only inside signet's own account. "Caller" code is what a program that needs a signature imports. "Checker" code is what a program that checks signatures imports. "Shared" is a format or rule that more than one side reads. The sides are read from each module's imports and docstring (checked 2026-12-09); `tests/test_boundary.py` holds the rule that `signet.client`, `signet.verify` and `signet.registry` never import `signet.keys`, `signet.server`, `signet.log` or `signet.config`.
+Where each piece sits. "Signer" code runs only inside signet's own account. "Caller" code is what a program that needs a signature imports. "Checker" code is what a program that checks signatures imports. "Shared" is a format or rule that more than one side reads. The sides are read from each module's imports and docstring (checked 2026-12-09); `tests/test_boundary.py` holds the rule that `signet.client`, `signet.verify` and `signet.registry` never import `signet.keys`, `signet.server`, `signet.log` or `signet.config`. `signet.trust` and `signet.freshness` are held to the same rule by their own tests (`tests/test_trust.py::test_signet_trust_is_caller_side`, `tests/test_freshness.py::test_the_freshness_module_imports_nothing_from_the_signer_side`); `signet.strict` imports only the standard library, and no test checks it this way.
 
 | Component | What it does | Side |
 |---|---|---|
@@ -77,7 +81,7 @@ Where each piece sits. "Signer" code runs only inside signet's own account. "Cal
 
 ```
    program that needs a signature                         signet (its own account)
-   (zeta / beta / delta / HERALD / issuer)
+   (zeta / beta / delta / issuer)
                                                           +---------------------------------+
    sign = signet.client.signer(sock, purpose)             |  private keys (0600, 0700 dir)   |
    library calls sign(bytes) ---- Unix socket ---------->  |  1 frame <= 1 MiB, strict JSON   |
@@ -88,7 +92,7 @@ Where each piece sits. "Signer" code runs only inside signet's own account. "Cal
    <---------------- signature (key_id:ed25519) ---------  |  only then answer                |
                                                           +---------------+-----------------+
                                                                           |
-   checker (beta / CNS / TIE / issuer)                                    | log checkpoint, registry
+   checker (beta / CNS / issuer / JUDGE)                                  | log checkpoint, registry
    verify = signet.verify.verifier(registry, purpose)                     v
    registry checked against a PINNED root key          outside anchor (planned: a repository signet's
                                                         operator cannot rewrite; not set up yet)
@@ -130,7 +134,8 @@ A checker **pins the root public key out of band** (it is never read from the fi
 with `load_registry(text, root_public_key, min_version=N)`. The **version only goes up**. A checker that remembers the
 highest version it has accepted passes it as `min_version`, and an older file (one from before a revocation, replayed by
 whoever serves the file) is refused (`tests/test_registry.py::test_rollback_to_an_older_version_is_refused`).
-Remembering that number is the checker's job; no file can tell a checker which version is newest.
+Remembering that number is the checker's job; no file can tell a checker which version is newest. `signet.trust.TrustStore`
+keeps that memory in a file and also refuses a fork or a revoked key coming back (`tests/test_trust.py`; threat 10).
 
 A registry that could be read two ways is refused, naming why: a key id twice, one public key under two ids (revoking one
 would leave the other), two current keys for one purpose, a key for a purpose the file does not list, an unknown status,
@@ -139,7 +144,9 @@ The id and revocation rules are the ones CNS's `chains/receipt_keys.py` already 
 
 **The root key does not have to live on the signer's machine.** `signet serve` never loads it. Only `signet registry`
 does, so the safest setup writes registries on a separate, offline machine holding the root key, and copies only the
-signed file to the signer and the checkers.
+signed file to the signer and the checkers. Today `signet registry` reads every key named in the config from one
+`keys_dir` (root, log, the freshness key if one is set, and each purpose's private key) to compute the public keys (`signet/__main__.py`), so
+that offline machine also needs a copy of every signing key, or the root must sit with them.
 
 **Freshness notes (optional).** A registry has no time in it, so a checker cannot tell a copy frozen from before a
 revocation from the real file. A registry may list one `signet-freshness` key (a reserved purpose: the registry's
@@ -148,7 +155,8 @@ signs a short note with the freshness key: this registry's version, its content 
 that cares calls `signet.freshness.check_note` (or `signet-verify freshness`) with its own clock and an age limit
 (1 ms to 24 hours); a stale note, a note for another registry, a note signed by any other key, or one dated more than
 a minute ahead of the checker's clock is refused. See `docs/SIGNET_FRESHNESS_v1.md`. It binds nothing until a consumer
-uses it: HUMANITY does not yet.
+uses it: HUMANITY's issuer has the check (`check_slip_key_fresh`, HUMANITY PR #25, merged 2026-11-29), and only its
+tests switch it on.
 
 ## The log
 
@@ -217,7 +225,8 @@ engine = DecisionEngine(rules, locks, lock_result_signer=sign,
                         lock_result_verifier=verifier(registry, "zeta-lock-result"))
 ```
 
-Pass `expected_uid` (signet's account number) in production. The client then asks the kernel who is at the other end
+A checker that should also refuse forks and resurrected keys loads the registry through `signet.trust.TrustStore`
+(threat 10) instead of a bare `load_registry`. Pass `expected_uid` (signet's account number) in production. The client then asks the kernel who is at the other end
 of the socket and sends nothing to a program squatting on the path
 (`tests/test_server.py::test_a_client_that_expects_another_account_sends_nothing`).
 
@@ -262,7 +271,8 @@ Linux only: `SO_PEERCRED` is how signet learns the caller's account, and signet 
 3. **Write the config** (`signet-config/1`, documented in `signet/config.py`): the socket, key and log paths, the
    registry and log key ids, and for each purpose its key id, label and the accounts allowed to ask.
 4. **Write the first registry**: `signet registry --config CONFIG --out registry-1.json`. It prints the root public
-   key; that is the value every checker pins. Copy the registry to the checkers.
+   key; that is the value every checker pins. It needs the root key and every other key in the config's `keys_dir`
+   (see "The registry"). Copy the registry to the checkers.
 5. **Run it**: `signet serve --config CONFIG`, under a service manager (systemd `User=signet`, `Restart=on-failure`).
 6. **Publish checkpoints** on a schedule: `signet checkpoint --config CONFIG --out checkpoint-<n>.json`, copied to the
    outside anchor. Anyone checks one with `signet check-checkpoint --registry FILE --root-key HEX --checkpoint FILE`.
@@ -376,7 +386,7 @@ allowed, with answers that expire (stack-kernel PR #103, merged), and HUMANITY f
 
 RACE 9.11 (branch `signet/race-9.11`, docs only): HUMANITY PR #24 is merged, so the mean is now 8.7 (8.68): Revocation
 8.2 to 8.5. The freshness note (above, PR #17, merged) changes no score, because no consumer uses it yet; HUMANITY
-PR #25 (open, off by default) would be the first. See `docs/SIGNET_SCORECARD_v11.md`, `docs/SIGNET_THREAT_MODEL_v10.md`
+PR #25 (open, off by default) would be the first. (PR #25 merged on 2026-11-29; the check is still off by default.) See `docs/SIGNET_SCORECARD_v11.md`, `docs/SIGNET_THREAT_MODEL_v10.md`
 and `docs/SIGNET_INTEGRATION_MATRIX_v6.md`.
 
 ## What works
@@ -408,7 +418,7 @@ Each line names the test that holds it. A claim without one is not made.
   and the log names them (`tests/test_approvals_live.py`, `real_signet.rs`).
 - The Rust client gets a signature from the real signet that checks under signet's key and is in the log; a wrong label
   and an unknown purpose arrive as refusals with their codes; signet killed means no signature
-  (`rust/signet-client/tests/real_signet.rs`, four tests).
+  (`rust/signet-client/tests/real_signet.rs`, six tests).
 - A refusal still reaches the caller after whoever read signet's stderr has gone (`tests/test_stderr.py`).
 
 ## Limits
@@ -420,7 +430,7 @@ Each line names the test that holds it. A claim without one is not made.
   (see "Purposes that need approvals"), though it still cannot tell whether what they approved was described honestly.
 - **The root key cannot be replaced from inside signet.** Every checker pins it by hand, so a lost root with no backup,
   or a stolen root, means changing each pin by hand, resetting each checker's remembered version, and starting a new
-  anchor directory. docs/KEY_RECOVERY_v1.md is the runbook for every lost or stolen key, rehearsed by
+  anchor directory. docs/KEY_RECOVERY_v2.md is the runbook for every lost or stolen key, rehearsed by
   `tests/test_key_recovery.py`.
 - **The keys are files.** Root, or anyone who takes over signet's account, can read them, and can read a key from
   signet's memory. A device that cannot export keys (a hardware key, a TPM, a cloud KMS) is the fix and is not here.
@@ -430,6 +440,10 @@ Each line names the test that holds it. A claim without one is not made.
   up yet, so today it shows the mechanism and protects nothing.
 - **Rollback protection is the checker's memory.** `min_version` works only if the checker keeps the last version it
   accepted.
+- **The same approvals can be sent twice.** Approvals carry no nonce, so sending the same approvals for the same bytes
+  again gets the same signature again and a second log line (asserted by
+  `tests/test_baseline_gaps.py::test_gap_the_same_approvals_get_a_second_signature`). A rule that sets `max_age_ms`
+  (`signet/approval.py`) limits how long approvals count; it does not stop a repeat inside that time.
 - **No freshness for signatures.** `at_ms` is signet's own clock. A signature says nothing about when the signed thing
   happened; that is bound where it already was (beta's Decision timestamp, delta's ledger). (A registry's freshness is
   a separate, optional note; see "Freshness notes".)
@@ -465,7 +479,8 @@ Each line names the test that holds it. A claim without one is not made.
 
 - The repository's first commit is dated 2026-11-23, so it was about two weeks old on 2026-12-09, with one maintainer. No second person has reviewed it.
 - No outside user. Every consumer it was tested against has the same author.
-- No independent implementation of the registry or log format exists. Phase 5 is the attempt.
+- `rust/signet-verify` is a second implementation of the registry, signature, checkpoint and freshness formats, by the
+  same author, sharing no code with signet. No independent reader of the log lines exists. Phase 5 is the attempt.
 
 ## License
 
