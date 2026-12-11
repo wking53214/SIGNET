@@ -14,7 +14,8 @@ From `f76b4ef` (main after PR #17). Docs only; no code or test changed. No pre-e
 
 - Docs: `SIGNET_SCORECARD_v11` (8.66 to 8.68: Revocation 8.2 to 8.5, because HUMANITY PR #24 is merged; the mean was
   recomputed by running it, sum 147.5 over 17; the freshness note changes no score, no consumer uses it), `SIGNET_THREAT_MODEL_v10` (T6 updated, T30
-  added), `SIGNET_INTEGRATION_MATRIX_v6` (HUMANITY PR #25, open), README. Test counts updated: 348 Python, 24 Rust. (Steps 1 to 3)
+  added), `SIGNET_INTEGRATION_MATRIX_v6` (HUMANITY PR #25, open), README. Test counts updated: 348 Python, 24 Rust. (Steps 1 to 3) Correction: that run's README change
+  (`5c26aaf`) did not change the README's test counts; the status block was updated later (`2ed05cf`, `3ec1366`).
 
 ## Unreleased: RACE 9.10 freshness (branch `signet/race-9.10-freshness`, 2026-11-28)
 
