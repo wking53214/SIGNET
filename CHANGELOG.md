@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased: keys held in a PKCS#11 device (entered 2026-12-14)
+
+A key file can now be a pointer (`signet-hsm-key/1`) to an Ed25519 key made inside a PKCS#11 device, not extractable
+and sensitive. New `signet/hsm.py`; `keys.load` returns an `hsm.HsmKey` for such a file after the same directory and
+file checks; `signet keygen --hsm-module LIB --hsm-token LABEL [--hsm-object LABEL] [--hsm-pin-env NAME] KEY_ID` makes
+the key and writes the pointer. The pointer holds no secret and no PIN: the PIN comes from the environment variable it
+names. signet refuses a library that is not root's or its own or is writable by others, a label that is not exactly one
+private and one public key, a key the device reports as extractable or not sensitive, and a public key that does not
+verify a test signature. One logged-in session is shared per token, with a lock. A device that stops signing under a
+running signet gets an `internal` refusal, no signature and no signed log line. `registry.public_key_hex` accepts a
+device key (one line). New optional extra `hsm` (python-pkcs11); the dev extra and the CI test job install it and
+SoftHSM. New tests: `tests/test_hsm.py` (25), `tests/test_hsm_keys.py` (9), `tests/test_hsm_server.py` (4, the real
+signet process); with each safety check removed in turn a test fails. No pre-existing test was edited. Limits: tested
+against SoftHSM only, so no hardware security is claimed and the key custody score is unchanged; Ed25519 only; the
+shipped systemd unit is untried with a device; device keys are not required by any profile; and whoever takes over
+signet's account while it runs can still ask the device to sign. See docs/DEVICE_KEYS_v1.md.
+
 ## Unreleased: production profile (entered 2026-12-13)
 
 An optional `"profile": "production"` in the config. In that profile signet refuses to start unless every safety

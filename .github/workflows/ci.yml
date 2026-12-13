@@ -26,6 +26,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install --upgrade pip
+      - name: SoftHSM, the software stand-in for a PKCS#11 device (tests/test_hsm.py)
+        run: sudo apt-get update && sudo apt-get install -y softhsm2
       - run: pip install -e ".[dev]"
       - name: Tests (no skips; conftest.py fails the run on one)
         run: python -m pytest -q

@@ -2,6 +2,9 @@
 verify). Exit 2: signet would not do it (bad arguments, a config or key it refuses, a file it will not overwrite).
 
     signet keygen --keys-dir DIR KEY_ID          write a new private key, print its public key
+    signet keygen --keys-dir DIR --hsm-module LIB --hsm-token LABEL [--hsm-object LABEL] [--hsm-pin-env NAME] KEY_ID
+                                                 make the key inside a PKCS#11 device (it cannot be exported) and
+                                                 write a pointer file with no secret in it; print its public key
     signet serve --config FILE                   run the signer
     signet registry --config FILE --out FILE [--previous FILE --root-key HEX] [--revoke KEY_ID ...]
                                                  write the next signed registry from the config's current keys
@@ -234,6 +237,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("keygen")
     p.add_argument("--keys-dir", required=True, type=Path)
+    p.add_argument("--hsm-module", help="make the key inside a PKCS#11 device: the library's absolute path")
+    p.add_argument("--hsm-token", help="with --hsm-module: the token's label")
+    p.add_argument("--hsm-object", help="with --hsm-module: the key's label on the token (default: the key id)")
+    p.add_argument("--hsm-pin-env", default="SIGNET_HSM_PIN",
+                   help="with --hsm-module: the NAME of the environment variable that holds the token's PIN")
     p.add_argument("key_id")
     p = sub.add_parser("serve")
     p.add_argument("--config", required=True, type=Path)
@@ -272,7 +280,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "keygen":
-            print(key_store.generate(args.keys_dir, args.key_id))
+            if args.hsm_module is None:
+                if args.hsm_token or args.hsm_object:
+                    raise Refusal("--hsm-token and --hsm-object go with --hsm-module")
+                print(key_store.generate(args.keys_dir, args.key_id))
+                return 0
+            if not args.hsm_token:
+                raise Refusal("--hsm-module needs --hsm-token")
+            print(key_store.generate_hsm(args.keys_dir, args.key_id, args.hsm_module, args.hsm_token,
+                                         args.hsm_object or args.key_id, args.hsm_pin_env))
             return 0
         if args.command == "serve":
             from .server import StartError, serve

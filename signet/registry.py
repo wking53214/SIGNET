@@ -99,7 +99,8 @@ class Registry:
 
 
 def public_key_hex(key: "Ed25519PublicKey | Ed25519PrivateKey") -> str:
-    public = key.public_key() if isinstance(key, Ed25519PrivateKey) else key
+    # a private key, or a key held in a device (signet/hsm.py), has `public_key()`; a public key does not
+    public = key.public_key() if isinstance(key, Ed25519PrivateKey) or hasattr(key, "public_key") else key
     return public.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
 
 
