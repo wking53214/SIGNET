@@ -20,8 +20,9 @@ after `request_timeout_ms` if the request has not arrived.
 FLOOD LIMITS (the config's optional `max_connections`, `refusal_budget`, `min_free_bytes`). Any account on the machine
 may connect, so any account could otherwise hold a thread per connection or fill the disk with refusal lines:
 
-  - at most `max_connections` connections are served at once; one more is answered `busy` at once, by the listening
-    thread, and closed, so no thread is made for it;
+  - at most `max_connections` connections are served at once; one more is answered `busy` by the listening thread,
+    which first reads and discards that caller's one request frame (all of it bounded by BUSY_DRAIN_SECONDS, so a slow
+    or silent caller cannot hold the thread), then writes the answer and closes, so no thread is made for it;
   - at most `max_connections_per_account` of them from one account (T21; by default the same as `max_connections`,
     so no share is kept until it is set): one more from that account is answered `busy` the same way, and the other
     accounts' share stays free. A share caps each account; it reserves nothing, so enough accounts together can still

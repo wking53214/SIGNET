@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased: connection slot and busy drain (PRs #26 and #27, entered 2026-12-13)
+
+Both changes are in `signet/server.py` and were merged on 2026-12-10; this entry only records them. This entry changes
+a docstring and this file, no behaviour. No pre-existing test was edited.
+
+- The connection slot is given back before the reply is written (#26). It used to be given back after the reply, so a
+  caller that read the reply and reconnected at once could be answered `busy` because its finished connection still
+  held a slot. The handler now releases the slot just before it writes the reply, and the thread's `finally` releases
+  it only on paths that never reached the write. Slot owners are keyed by the socket object, not its descriptor. The connection count can therefore
+  briefly under-report: a connection still writing its reply no longer counts against either limit (documented in the
+  flood limits section of the `signet.server` docstring). New test `tests/test_slot_before_reply.py`.
+- A caller turned away at the cap is now read before it is answered `busy` (#27). The listening thread used to write
+  `busy` and close without reading the request, so a caller still sending could see a broken pipe or a reset instead of
+  `busy`. It now reads and discards that one request frame first, bounded by the 1 MiB frame limit and one 50 ms deadline
+  (`BUSY_DRAIN_SECONDS`) for the whole read, then answers and closes. So `busy` is no longer answered "at once": the
+  listening thread may wait up to 50 ms for each turned-away caller. The client module is unchanged. New test
+  `tests/test_busy_drain.py`.
+
 ## Unreleased: CNS v4.4.0 spine re-pin (2026-12-01)
 
 The `dev` extra pins zeta `7069e7f`, beta `d42475b` and delta `e635b4a` (from `1e5c8cf`, `f7e65e2` and `6c24899`), the interconnected `main` commits whose `cns` extra is CNS `v4.4.0`, and the README line that names them. Why: CNS's `contracts/spine-manifest.json` names those commits and its `chains` job requires SIGNET's pins to match. No SIGNET code changed. No pre-existing test was edited.
