@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased: production profile (entered 2026-12-13)
+
+An optional `"profile": "production"` in the config. In that profile signet refuses to start unless every safety
+limit that is off by default is set: a `rate` on every purpose, a `max_age_ms` on every approval rule,
+`max_connections_per_account` below `max_connections`, and a `rotate_bytes` above 0. It supplies no numbers (the
+operator chooses each one, by owner decision), and it names every gap in one `ConfigError`. Absent the profile, no
+config behaves differently. New `Config.profile` field and `tests/test_production_profile.py` (10 tests; with the
+check removed, 7 of them fail). No pre-existing test was edited. Limits: it is opt-in, so a deployment that does not
+set it is unchanged and unprotected; it checks that a limit is set, not that the number is sensible; and it does not
+cover the other settings (`max_connections`, `refusal_budget`, `min_free_bytes`, `request_timeout_ms`).
+
 ## Unreleased: connection slot and busy drain (PRs #26 and #27, entered 2026-12-13)
 
 Both changes are in `signet/server.py` and were merged on 2026-12-10; this entry only records them. This entry changes
