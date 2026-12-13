@@ -13,11 +13,14 @@ authors = [{ name = "William N. King" }]
 dependencies = ["cryptography>=42"]
 
 [project.optional-dependencies]
+# A signing key held in a PKCS#11 device (signet/hsm.py). Optional: nothing else in signet imports it.
+hsm = ["python-pkcs11>=0.7,<1"]
 # The interop tests plug signet into the real zeta, beta and delta at the commits the CNS spine manifest names.
 # They are tools for the tests, not dependencies of signet: nothing in the package imports them.
 dev = [
     "pytest>=7",
     "hypothesis>=6.100",
+    "python-pkcs11>=0.7,<1",
     "ruff==0.17.2",
     "zeta @ git+https://github.com/wking53214/interconnected_zeta@7069e7fb7a09236291ae1aa968ad735220f6245a",
     "beta @ git+https://github.com/wking53214/interconnected_beta@d42475bd230c0eeac2a6f89fc180f2b3a0693adb",
