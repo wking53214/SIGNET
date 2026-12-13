@@ -281,6 +281,11 @@ Linux only: `SO_PEERCRED` is how signet learns the caller's account, and signet 
    the next write. The segments stay one chain, nothing is deleted, and start-up reads only the newest segment and
    the live file. `signet verify-log`, `checkpoint`, `status` and the anchor read every segment. Moving old segments
    off the machine or deleting them is not supported: the anchor and `verify-log` would then refuse the log.
+8. **Production profile** (recommended for a real deployment): add `"profile": "production"` to the config. signet then
+   refuses to start unless every safety limit that is otherwise off is written down: a `rate` on every purpose, a
+   `max_age_ms` on every approval rule, `max_connections_per_account` below `max_connections`, and a `rotate_bytes`
+   above 0. It supplies no numbers; you choose each one, and every gap is named in one refusal. Without the profile
+   a config behaves exactly as before, so a deployment that does not set it is still unprotected.
 
 ### On a one-user machine (a Chromebook's Linux container)
 
@@ -448,7 +453,9 @@ Each line names the test that holds it. A claim without one is not made.
   happened; that is bound where it already was (beta's Decision timestamp, delta's ledger). (A registry's freshness is
   a separate, optional note; see "Freshness notes".)
 - **Rate limits are off until set.** Refusal floods are bounded by the refusal budget and disk floor; signature floods
-  only where a purpose sets `rate`, and connection hogging only where `max_connections_per_account` is set.
+  only where a purpose sets `rate`, and connection hogging only where `max_connections_per_account` is set. The
+  `production` profile (setup step 8) refuses to start with any of these unset, but it is opt-in: a config without
+  the profile is not checked.
 - **One machine.** The socket is local. Callers on other machines are not served, by design, for now.
 - **Linux only.** CI runs Python 3.10 to 3.13.
 - **A one-user machine gives no separation unless you build it** (threat 17). signet warns when it sees its own account in a purpose's list. It cannot see a `sudo` that lets a caller become signet.
