@@ -38,6 +38,17 @@ Everything else is required. REFUSED at start, naming why (`ConfigError`):
   - an `approval` rule that `signet.approval.check_rule` refuses (a quorum under 2, more than the approvers listed, an
     approver twice or out of order, a domain equal to the purpose's label).
 
+An optional `"profile": "production"` makes signet refuse to start unless its safety limits are all written down
+(each one is off unless set, which is today's behaviour when the profile is absent). In that profile:
+
+  - every purpose carries a `rate`;
+  - every purpose that carries an `approval` rule gives that rule a `max_age_ms`;
+  - `max_connections_per_account` is set, and is less than `max_connections` (so no one account can fill the cap);
+  - `rotate_bytes` is set, and is not 0.
+
+The profile supplies no numbers: the operator chooses each one, so the choice is on record in the file. Every missing
+item is named in one `ConfigError`. Without the profile nothing about a config changes.
+
 A purpose may carry an optional `rate` (T22): `{"signatures": 600, "window_ms": 60000}` signs at most that many for the
 purpose, from every caller together, in any window of that length; past it a request is refused `busy` and logged.
 
@@ -58,7 +69,7 @@ from .strict import FormatError, loads
 SCHEMA = "signet-config/1"
 _REQUIRED = {"schema", "socket", "keys_dir", "log", "registry_key_id", "log_key_id", "purposes"}
 _OPTIONAL = {"request_timeout_ms", "max_connections", "refusal_budget", "min_free_bytes", "rotate_bytes",
-             "max_connections_per_account", "freshness_key_id"}
+             "max_connections_per_account", "freshness_key_id", "profile"}
 
 
 class ConfigError(ValueError):
@@ -91,6 +102,7 @@ class Config:
     rotate_bytes: int = 0
     max_connections_per_account: int = 64
     freshness_key_id: Optional[str] = None  # signs freshness notes (signet.freshness); None: freshness is off
+    profile: Optional[str] = None  # "production" refuses to start with a safety limit unset; None: nothing is required
 
 
 def _path(doc: Mapping[str, Any], name: str) -> Path:
@@ -113,6 +125,8 @@ def parse(text: "bytes | str") -> Config:
     timeout = doc.get("request_timeout_ms", 5000)
     if type(timeout) is not int or not 50 <= timeout <= 600_000:
         raise ConfigError("request_timeout_ms is a whole number from 50 to 600000")
+    if "profile" in doc and doc["profile"] != "production":
+        raise ConfigError("profile is \"production\" or absent")
     limits = _limits(doc)
     try:
         registry_key = check_name("key id", doc["registry_key_id"])
@@ -178,8 +192,28 @@ def parse(text: "bytes | str") -> Config:
         used[key_id] = repr(name)
         labels[label] = repr(name)
         purposes[name] = Purpose(name, key_id, label, tuple(uids), rule, rate)
+    if doc.get("profile") == "production":
+        _check_production(doc, limits, purposes)
     return Config(_path(doc, "socket"), _path(doc, "keys_dir"), _path(doc, "log"), registry_key, log_key, timeout,
-                  purposes, *limits, freshness_key_id=freshness_key)
+                  purposes, *limits, freshness_key_id=freshness_key, profile=doc.get("profile"))
+
+
+def _check_production(doc: Mapping[str, Any], limits: Tuple[int, int, int, int, int, int],
+                      purposes: Mapping[str, Purpose]) -> None:
+    """The production profile: every safety limit that is off unless set must be set. Names every gap at once."""
+    conns, _per, _window, _floor, rotate, share = limits
+    gaps = []
+    for name, purpose in purposes.items():
+        if purpose.rate is None:
+            gaps.append(f"purpose {name!r} has no rate")
+        if purpose.approval is not None and purpose.approval.max_age_ms is None:
+            gaps.append(f"purpose {name!r} has an approval rule with no max_age_ms (it would never expire)")
+    if "max_connections_per_account" not in doc or share >= conns:
+        gaps.append("max_connections_per_account is not set below max_connections (one account could fill the cap)")
+    if "rotate_bytes" not in doc or rotate == 0:
+        gaps.append("rotate_bytes is not set above 0 (the log would grow without bound)")
+    if gaps:
+        raise ConfigError("the production profile refuses this config: " + "; ".join(gaps))
 
 
 def _limits(doc: Mapping[str, Any]) -> Tuple[int, int, int, int, int, int]:
