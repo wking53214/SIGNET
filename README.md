@@ -9,7 +9,7 @@
 > clean (EXECUTED). GitHub CI on main at `6627bea` passed on Python 3.10 to 3.13 (EXECUTED by GitHub, before this
 > branch). The `dev` extra pins zeta `7069e7f`, beta `d42475b` and delta `e635b4a`, the commits CNS's
 > `contracts/spine-manifest.json` names; CNS checks that they match. Not run: any platform other than Linux.
-> Phase 2 of 5 in progress (see the table under "Where this goes next"); phase 3's anchor mechanism built, its protected repository deferred (see "Where this goes next").
+> Phase 2 of 5 in progress (see the table under "Where this goes next"); phase 3's anchor mechanism built; the `anchor` branch has a ruleset, but one account controls it and nothing is published, so it protects nothing yet (see "Where this goes next").
 
 The keyholder for the library. One small program that holds every signing key, signs only what each key is for, and
 writes down every signature it makes, plus one signed list of keys that every checker reads.
@@ -94,8 +94,8 @@ Where each piece sits. "Signer" code runs only inside signet's own account. "Cal
                                                                           |
    checker (beta / CNS / issuer / JUDGE)                                  | log checkpoint, registry
    verify = signet.verify.verifier(registry, purpose)                     v
-   registry checked against a PINNED root key          outside anchor (planned: a repository signet's
-                                                        operator cannot rewrite; not set up yet)
+   registry checked against a PINNED root key          outside anchor (the mechanism is built; no
+                                                        checkpoint published; protects nothing yet)
 ```
 
 **One key, one job.** Every purpose has its own key. A purpose also has a label: the prefix every byte string signed for
@@ -323,7 +323,7 @@ Read from GitHub on 2026-12-09:
 
 - **Built.** `signet_anchor` publishes registries and checkpoints to an append-only directory, checks the live log against it, and checks witness records (`python -m signet_anchor`; `docs/OUTSIDE_ANCHOR_v1.md`). It is tested here.
 - **Running.** The `witness` workflow is scheduled hourly from `main`; GitHub starts scheduled runs less often than that (recent runs were 6 to 14 hours apart on 2026-12-09), and the latest one succeeded. The `anchor` branch holds one commit with only a `README.md`: no checkpoint has been published to it, so the witness has nothing to record yet. The `witness-drill` workflow (a throwaway signet and the attacks the witness must catch) also passed.
-- **Deferred.** The protected repository that signet's operator cannot rewrite. The `anchor` branch is not protected, and no ruleset applies to it. Until that exists, the anchor shows the mechanism and does not protect anything (see Limits).
+- **Deferred.** The protected repository that signet's operator cannot rewrite. As of 2026-12-13 the `anchor` branch has a ruleset (`anchor-protection`, active, empty bypass list, blocks deletion and force pushes), but one account still controls the rules and can switch them off, and no checkpoint or registry has been published to it. By the definition in docs/OUTSIDE_ANCHOR_v1.md (point 3 is not met) it protects nothing yet: the anchor shows the mechanism and does not protect anything (see Limits).
 
 ## Threat model, purple-teamed
 
@@ -436,8 +436,8 @@ Each line names the test that holds it. A claim without one is not made.
   signet's memory. A device that cannot export keys (a hardware key, a TPM, a cloud KMS) is the fix and is not here.
 - **The log alone cannot show a whole rewrite.** Whoever can write the file can write a new, consistent chain
   (asserted by `test_a_rewritten_chain_is_not_found_by_the_log_alone`). Only a checkpoint published outside signet's
-  reach shows it, and only for history up to that checkpoint. `signet_anchor` (docs/OUTSIDE_ANCHOR_v1.md) is that check, built; the protected repository it needs is not set
-  up yet, so today it shows the mechanism and protects nothing.
+  reach shows it, and only for history up to that checkpoint. `signet_anchor` (docs/OUTSIDE_ANCHOR_v1.md) is that check, built; the protected repository it needs does not exist yet (the `anchor` branch has a ruleset, but one account still controls the rules and nothing is published),
+  so today it shows the mechanism and protects nothing.
 - **Rollback protection is the checker's memory.** `min_version` works only if the checker keeps the last version it
   accepted.
 - **The same approvals can be sent twice.** Approvals carry no nonce, so sending the same approvals for the same bytes
@@ -462,7 +462,7 @@ Each line names the test that holds it. A claim without one is not made.
 |---|---|---|
 | 1 (done) | The signer, the registry, the log, proven against unchanged zeta, beta and delta | the in-process key, the five trust lists |
 | 2 (in progress) | The Rust client and approval rules (here); CNS's spine runner signs through signet from a separate process (done, CNS #191); the HUMANITY issuer, with an approval rule | proves phase 1 in the real chains |
-| 3 (mechanism built) | Checkpoints and the registry published to an outside anchor (`signet_anchor`, built here and movable; the protected repository is deferred, see docs/OUTSIDE_ANCHOR_v1.md); CNS CI fails on a lost or forked history (not built) | the whole-rewrite limit |
+| 3 (mechanism built) | Checkpoints and the registry published to an outside anchor (`signet_anchor`, built here and movable; the `anchor` branch has a ruleset but one account controls it and nothing is published, so it protects nothing yet, see docs/OUTSIDE_ANCHOR_v1.md); CNS CI fails on a lost or forked history (not built) | the whole-rewrite limit |
 | 4 | Vouched inputs: a data source signs "I supplied this" with its own registered key; ALPHA and HERALD record it | unchecked inputs at the edges |
 | 5 | A verifier kit for outside reviewers, from the registry format, the labels and these tests | everything checked by one team |
 
