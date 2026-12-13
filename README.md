@@ -243,7 +243,7 @@ the real signet started as its own process (`tests/real_signet.rs`).
 Linux, Python 3.10 or newer (CI runs 3.10 to 3.13). From a clone:
 
 ```
-pip install -e ".[dev]"      # signet, cryptography, pytest, hypothesis, ruff, and zeta, beta and delta at the pinned commits
+pip install -e ".[dev]"      # signet, cryptography, pytest, hypothesis, ruff, python-pkcs11, and zeta, beta and delta at the pinned commits
 python -m pytest -q          # the Python suite
 python -m ruff check .
 signet --help                # the command list
@@ -267,7 +267,9 @@ Linux only: `SO_PEERCRED` is how signet learns the caller's account, and signet 
    `install -d -o signet -m 0700 /var/lib/signet/keys` and `install -d -o signet -m 0755 /run/signet`.
 2. **Write the keys, as that account**, one per job: `signet keygen --keys-dir /var/lib/signet/keys root-2026-11`,
    then `log-2026-11`, then one per purpose (`zeta-2026-11`, `delta-2026-11`, ...). Each prints its public key. A key
-   id names one key forever; `keygen` never overwrites.
+   id names one key forever; `keygen` never overwrites. To keep a key in a PKCS#11 device instead of a file, add
+   `--hsm-module LIB --hsm-token LABEL` (docs/DEVICE_KEYS_v1.md): the key is made inside the device and the file holds
+   only a pointer. Tested against SoftHSM only.
 3. **Write the config** (`signet-config/1`, documented in `signet/config.py`): the socket, key and log paths, the
    registry and log key ids, and for each purpose its key id, label and the accounts allowed to ask.
 4. **Write the first registry**: `signet registry --config CONFIG --out registry-1.json`. It prints the root public
@@ -303,7 +305,8 @@ What counts as separate on such a machine, weakest to strongest:
 - **A second container or VM** that holds the keys and runs signet, with only the socket shared into the caller's
   container. A caller then needs a container escape, not a `sudo`, to reach the keys. This is the setup worth
   calling separated.
-- **A device that cannot export keys** (see Limits). This is the real fix and is not built.
+- **A device that cannot export keys** (see Limits, and docs/DEVICE_KEYS_v1.md). The code is built and tested against
+  SoftHSM, a software stand-in, and has not been run on a real device.
 
 signet cannot detect which of these it is in. It checks the one thing it can see: whether the account that asks is
 the account that holds the keys.
@@ -437,8 +440,12 @@ Each line names the test that holds it. A claim without one is not made.
   or a stolen root, means changing each pin by hand, resetting each checker's remembered version, and starting a new
   anchor directory. docs/KEY_RECOVERY_v2.md is the runbook for every lost or stolen key, rehearsed by
   `tests/test_key_recovery.py`.
-- **The keys are files.** Root, or anyone who takes over signet's account, can read them, and can read a key from
-  signet's memory. A device that cannot export keys (a hardware key, a TPM, a cloud KMS) is the fix and is not here.
+- **The keys are files, unless you put them in a device.** A key file can be read by root, or by anyone who takes over
+  signet's account, and the key can be read from signet's memory. A key held in a PKCS#11 device (`signet keygen
+  --hsm-module ...`, docs/DEVICE_KEYS_v1.md) cannot be copied out, and signet checks that the device says so. That
+  route is tested only against SoftHSM, which is software, so no hardware security is claimed; a TPM and a cloud KMS
+  are not built; only Ed25519 keys work; and someone who takes over signet's account while it runs can still ask the
+  device to sign. Nothing requires device keys yet, not even the production profile.
 - **The log alone cannot show a whole rewrite.** Whoever can write the file can write a new, consistent chain
   (asserted by `test_a_rewritten_chain_is_not_found_by_the_log_alone`). Only a checkpoint published outside signet's
   reach shows it, and only for history up to that checkpoint. `signet_anchor` (docs/OUTSIDE_ANCHOR_v1.md) is that check, built; the protected repository it needs does not exist yet (the `anchor` branch has a ruleset, but one account still controls the rules and nothing is published),
