@@ -7,7 +7,7 @@
 > (EXECUTED); the Rust client's `cargo test` passed 12 tests on that date and passes 13 on 2026-12-09 (2 unit, 5 fake_server, 6 real_signet;
 > the real_signet tests need `SIGNET_PYTHON`), with `cargo fmt --check` and `cargo clippy -D warnings`
 > clean (EXECUTED). GitHub CI on main at `6627bea` passed on Python 3.10 to 3.13 (EXECUTED by GitHub, before this
-> branch). The `dev` extra pins zeta `7069e7f`, beta `d42475b` and delta `e635b4a`, the commits CNS's
+> branch). The `dev` extra pins zeta `ba6cf8b`, beta `e98d156` and delta `a9dd39b`, the commits CNS's
 > `contracts/spine-manifest.json` names; CNS checks that they match. Not run: any platform other than Linux.
 > Phase 2 of 5 in progress (see the table under "Where this goes next"); phase 3's anchor mechanism built; the `anchor` branch has a ruleset, but one account controls it and nothing is published, so it protects nothing yet (see "Where this goes next").
 

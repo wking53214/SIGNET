@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: CNS v4.5.1 spine re-pin (2026-12-23)
+
+The `dev` extra pins zeta `ba6cf8b`, beta `e98d156` and delta `a9dd39b` (from `7069e7f`, `d42475b` and `e635b4a`), the interconnected commits whose `cns` extra is CNS `v4.5.1`, and the README line that names them. Why: CNS's `contracts/spine-manifest.json` names those commits and its `chains` workflow checks that SIGNET's pins are the same.
+
 ## Unreleased: keys held in a PKCS#11 device (entered 2026-12-14)
 
 A key file can now be a pointer (`signet-hsm-key/1`) to an Ed25519 key made inside a PKCS#11 device, not extractable
