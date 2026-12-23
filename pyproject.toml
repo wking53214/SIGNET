@@ -22,9 +22,9 @@ dev = [
     "hypothesis>=6.100",
     "python-pkcs11>=0.7,<1",
     "ruff==0.17.2",
-    "zeta @ git+https://github.com/wking53214/interconnected_zeta@7069e7fb7a09236291ae1aa968ad735220f6245a",
-    "beta @ git+https://github.com/wking53214/interconnected_beta@d42475bd230c0eeac2a6f89fc180f2b3a0693adb",
-    "delta @ git+https://github.com/wking53214/interconnected_delta@e635b4a182e8988f456e5fc6bf662c10190f43dd",
+    "zeta @ git+https://github.com/wking53214/interconnected_zeta@ba6cf8bef88e5fcbad38a4e699cc7b14d570261e",
+    "beta @ git+https://github.com/wking53214/interconnected_beta@e98d156d75176cbbc436e5ceddd8e7416774d18b",
+    "delta @ git+https://github.com/wking53214/interconnected_delta@a9dd39be5786ada33e4f08121443129769984f08",
 ]
 
 [project.scripts]
