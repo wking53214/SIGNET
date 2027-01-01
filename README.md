@@ -70,6 +70,7 @@ Where each piece sits. "Signer" code runs only inside signet's own account. "Cal
 | `signet/trust.py` | A checker's memory of accepted registries (refuses old, forked or resurrected ones) | Checker |
 | `signet/registry.py` | The signed key registry: format, writing and loading | Shared (signet writes it, checkers read it) |
 | `signet/freshness.py` | A signed note that a registry was still newest at a stated time | Shared |
+| `signet/match.py` | `signet match-log`: compares the log with a ledger's list of what was signed | Auditor's check, run by signet's operator |
 | `signet/approval.py` | Approval rules for purposes that need approvers' signatures | Shared |
 | `signet/protocol.py`, `signet/names.py`, `signet/strict.py` | The socket frame format, the name rules, and the strict JSON reader and writer | Shared |
 | `signet_anchor/` | Outside anchor and witness: publishes registries and checkpoints, checks the live log against them (`python -m signet_anchor`). Portable on purpose (see `docs/OUTSIDE_ANCHOR_v1.md`) | Separate tool |
@@ -175,6 +176,23 @@ patient data that passes through zeta is not written to signet's disk
 **A checkpoint** is the log's length and head, signed with the log key (`signet checkpoint`). Copied somewhere signet's
 operator cannot rewrite, it fixes history up to that point. That place is delta's outside anchor: a protected repository
 the writer's account cannot force-push. The reason is in "Limits": the log alone cannot show a rewrite of the whole file.
+
+### Matching the log with a ledger
+
+Somebody who controls both a ledger's database and the program that writes it can rebuild the ledger and have every row
+signed again. The rebuilt ledger checks out. The first signatures are still in signet's log, in a file that program
+cannot write:
+
+```
+signet match-log --log signatures.log --purpose NAME --list list.txt
+```
+
+`list.txt` has one line for each signed row, in ledger order: the SHA-256 of the exact bytes that were signed, a space,
+and the row's name. The library that owns the ledger writes it, because only it knows those bytes. Exit 1 names each
+signature with no row (removed, changed, or never saved), each row signet never signed, and rows in another order. Copy
+the log first and take the list second, so that a new signature is never mistaken for a removed row. A signature whose
+row was honestly never saved leaves the same trace; once a person has looked, `--explained SEQ` accounts for it. It says
+nothing about whether a row is true. Held by `tests/test_match_log.py`; the reasons are in `signet/match.py`.
 
 ## Purposes that need approvals
 
@@ -433,8 +451,9 @@ Each line names the test that holds it. A claim without one is not made.
 
 - **An allowed caller that is taken over still gets signatures for its own purpose** (threat 13). Separation stops key
   theft and cross-purpose signing. It does not make signet understand content. What changes is that every signature is
-  logged by a program the caller does not control. Matching the log against delta's ledger is an audit step that is not
-  built yet. A purpose with an approval rule is the exception: there signet refuses without enough approvers' signatures
+  logged by a program the caller does not control. `signet match-log` holds that log against a ledger's own list of what
+  was signed (see "Matching the log with a ledger"); delta does not write such a list yet, and nothing schedules the
+  comparison. A purpose with an approval rule is the exception: there signet refuses without enough approvers' signatures
   (see "Purposes that need approvals"), though it still cannot tell whether what they approved was described honestly.
 - **The root key cannot be replaced from inside signet.** Every checker pins it by hand, so a lost root with no backup,
   or a stolen root, means changing each pin by hand, resetting each checker's remembered version, and starting a new

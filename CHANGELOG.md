@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased: match the log with a ledger (2026-12-31)
+
+`signet match-log --log FILE --purpose NAME --list FILE [--explained SEQ ...]` compares the signatures the log holds for
+a purpose with a ledger's own list of the bytes it had signed. It names signatures with no row, rows with no signature
+and rows out of order, and exits 1 on any. This is the audit step the Limits section said was not built. New
+`signet/match.py` and `tests/test_match_log.py` (19 tests). Nothing signet signs, logs or refuses changed, and no
+pre-existing test was edited. First user: sentinel_os, whose `tools/signed_digests.py` writes the list (its
+`claude/signet-connection` change). Limits: nothing schedules the comparison, a signature whose row was never saved
+needs a person to explain it, and somebody who controls signet's own account can still rewrite the log up to the last
+checkpoint published elsewhere.
+
 ## Unreleased: CNS v5.0.0 spine re-pin (2026-12-30)
 
 The `dev` extra pins zeta `374d3ff`, beta `d92ca3b` and delta `d05dfcf` (from `ba6cf8b`, `e98d156` and `a9dd39b`), the interconnected commits whose `cns` extra is CNS `v5.0.0`, and the README line that names them. No code of the three differs. Why: CNS's `contracts/spine-manifest.json` names those commits and its `chains` workflow checks that SIGNET's pins are the same.
