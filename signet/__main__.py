@@ -12,6 +12,9 @@ verify). Exit 2: signet would not do it (bad arguments, a config or key it refus
                                                  sign the log's current length and head with the log key; with
                                                  --previous or --first, a chained schema 2 checkpoint
     signet verify-log --log FILE                 check the whole log chain, print its length and head
+    signet match-log --log FILE --purpose NAME --list FILE [--explained SEQ ...]
+                                                 compare the signatures made for a purpose with the ledger rows they
+                                                 belong to (signet.match); exit 1 on any difference
     signet status --config FILE                  health for monitoring, as one JSON line; exit 1 if unhealthy
     signet check-checkpoint --registry FILE --root-key HEX --checkpoint FILE [--min-version N]
                                                  check a checkpoint against a registry and the pinned root key
@@ -40,6 +43,7 @@ from . import config as config_mod
 from . import keys as key_store
 from .log import LogError, head_at, last_entries, verify_file
 from .freshness import FreshnessError, check_note, sign_note
+from .match import match_file, read_list
 from .names import (CHECKPOINT_LABEL, FRESHNESS_LABEL, FRESHNESS_PURPOSE, LOG_PURPOSE, REGISTRY_LABEL,
                     REGISTRY_PURPOSE)
 from .registry import RegistryError, load_registry, next_body, public_key_hex, sign_registry
@@ -221,6 +225,27 @@ def _status(args: argparse.Namespace) -> int:
     return 0 if report["healthy"] else 1
 
 
+def _match_log(args: argparse.Namespace) -> int:
+    rows = read_list(Path(args.list).read_text(encoding="utf-8"))
+    try:
+        report = match_file(args.log, rows, args.purpose, args.explained or ())
+    except LogError as exc:
+        print(f"signet: {exc}", file=sys.stderr)
+        return 1
+    for entry in report.not_in_ledger:
+        print(f"signet: NOT IN LEDGER entry {entry['seq']} signed at_ms {entry['at_ms']} for uid {entry['uid']} pid "
+              f"{entry['pid']}: no listed row has these bytes. A row was removed or changed after it was signed, or "
+              "was never saved")
+    for name in report.not_in_log:
+        print(f"signet: NOT IN LOG row {name}: this signet did not sign it")
+    for name in report.out_of_order:
+        print(f"signet: OUT OF ORDER row {name}: signed after a row that now follows it")
+    print(f"signet: {'log and ledger match' if report.ok else 'LOG AND LEDGER DIFFER'}: {report.signed} signatures for "
+          f"{args.purpose}, {report.listed} rows, {report.matched} matched, {report.newer} rows after the last match, "
+          f"{report.explained} explained")
+    return 0 if report.ok else 1
+
+
 def _check_checkpoint(args: argparse.Namespace) -> int:
     registry = load_registry(Path(args.registry).read_bytes(), args.root_key, min_version=args.min_version)
     try:
@@ -259,6 +284,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     chain.add_argument("--first", action="store_true")
     p = sub.add_parser("verify-log")
     p.add_argument("--log", required=True, type=Path)
+    p = sub.add_parser("match-log")
+    p.add_argument("--log", required=True, type=Path)
+    p.add_argument("--purpose", required=True)
+    p.add_argument("--list", required=True)
+    p.add_argument("--explained", type=int, nargs="+", metavar="SEQ",
+                   help="signatures without a row that a person has looked into")
     p = sub.add_parser("status")
     p.add_argument("--config", required=True, type=Path)
     p = sub.add_parser("check-checkpoint")
@@ -308,6 +339,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 return 1
             print(f"signet: log verifies: {length} entries, head {head}")
             return 0
+        if args.command == "match-log":
+            return _match_log(args)
         if args.command == "status":
             return _status(args)
         if args.command == "freshness":
