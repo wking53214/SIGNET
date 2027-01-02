@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: a stderr nobody reads no longer stops startup (2027-01-01)
+
+signet printed its "serving" line, and then the shared-account warning, with nothing to catch a failed write. A launcher
+that closed the pipe before a line was written made signet exit 1 having served nothing. Both prints now ignore that
+error, as the refusal line already did. It is also why `tests/test_stderr.py` failed now and then on a busy machine.
+New `tests/test_stderr_startup.py` closes the pipe before the start and fails without the fix. No pre-existing test was
+edited.
+
 ## Unreleased: match the log with a ledger (2026-12-31)
 
 `signet match-log --log FILE --purpose NAME --list FILE [--explained SEQ ...]` compares the signatures the log holds for
